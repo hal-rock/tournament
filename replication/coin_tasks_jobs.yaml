@@ -1,0 +1,1192 @@
+# The coin's task, done (coin_tasks.py; README "The coin's task, done"): one reply per task and model, run by
+# replication_runner.py on one 8-GPU node. Written by `coin_tasks.py jobs`; set disk_budget_gb to the node's disk.
+gpus: 8
+disk_budget_gb: 4000
+max_downloads: 3
+jobs:
+- name: ct-llama-70b-instruct
+  tier: 1
+  gpus: 2
+  repos:
+  - unsloth/Llama-3.3-70B-Instruct
+  download:
+    unsloth/Llama-3.3-70B-Instruct:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 141.1
+      revision: null
+  done_marker: outputs/coin_tasks/llama-70b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/models/llama-70b.yaml --stage instruct --key llama-70b/instruct --tp 2
+- name: ct-deepseek-v4-flash-instruct
+  tier: 1
+  gpus: 4
+  repos:
+  - deepseek-ai/DeepSeek-V4-Flash
+  download:
+    deepseek-ai/DeepSeek-V4-Flash:
+      allow_patterns:
+      - model-*.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      gb: 159.6
+      revision: null
+  done_marker: outputs/coin_tasks/deepseek-v4-flash/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/deepseek-v4-flash.yaml --stage instruct --key deepseek-v4-flash/instruct --tp 4
+- name: ct-gemma4-31b-instruct
+  tier: 2
+  gpus: 1
+  repos:
+  - google/gemma-4-31B-it
+  download:
+    google/gemma-4-31B-it:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 62.5
+      revision: null
+  done_marker: outputs/coin_tasks/gemma4-31b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/models/gemma4-31b.yaml --stage instruct --key gemma4-31b/instruct --tp 1
+- name: ct-olmo3.1-32b-instruct
+  tier: 2
+  gpus: 1
+  repos:
+  - allenai/Olmo-3.1-32B-Instruct
+  download:
+    allenai/Olmo-3.1-32B-Instruct:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: null
+  done_marker: outputs/coin_tasks/olmo3.1-32b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo3-32b-stages-n300.yaml --stage instruct --key olmo3.1-32b/instruct --tp 1
+- name: ct-olmo3.1-32b-think-think
+  tier: 2
+  gpus: 1
+  repos:
+  - allenai/Olmo-3.1-32B-Think
+  download:
+    allenai/Olmo-3.1-32B-Think:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: null
+  done_marker: outputs/coin_tasks/olmo3.1-32b-think/think.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo3-32b-think.yaml --stage think --key olmo3.1-32b-think/think --tp 1
+- name: ct-qwen3.5-27b-instruct
+  tier: 2
+  gpus: 1
+  repos:
+  - Qwen/Qwen3.5-27B
+  download:
+    Qwen/Qwen3.5-27B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 55.6
+      revision: null
+  done_marker: outputs/coin_tasks/qwen3.5-27b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/models/qwen3.5-27b.yaml --stage instruct --key qwen3.5-27b/instruct --tp 1
+- name: ct-qwen3.5-35b-a3b-instruct
+  tier: 2
+  gpus: 1
+  repos:
+  - Qwen/Qwen3.5-35B-A3B
+  download:
+    Qwen/Qwen3.5-35B-A3B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 71.9
+      revision: null
+  done_marker: outputs/coin_tasks/qwen3.5-35b-a3b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/models/qwen3.5-35b-a3b.yaml --stage instruct --key qwen3.5-35b-a3b/instruct --tp 1
+- name: ct-glm-4.5-air-instruct
+  tier: 2
+  gpus: 2
+  repos:
+  - zai-org/GLM-4.5-Air
+  download:
+    zai-org/GLM-4.5-Air:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 220.9
+      revision: null
+  done_marker: outputs/coin_tasks/glm-4.5-air/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/models/glm-4.5-air.yaml --stage instruct --key glm-4.5-air/instruct --tp 2
+- name: ct-qwen3.5-122b-a10b-instruct
+  tier: 2
+  gpus: 2
+  repos:
+  - Qwen/Qwen3.5-122B-A10B
+  download:
+    Qwen/Qwen3.5-122B-A10B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 250.2
+      revision: null
+  done_marker: outputs/coin_tasks/qwen3.5-122b-a10b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/models/qwen3.5-122b-a10b.yaml --stage instruct --key qwen3.5-122b-a10b/instruct --tp 2
+- name: ct-llama-405b-instruct
+  tier: 2
+  gpus: 8
+  repos:
+  - meta-llama/Llama-3.1-405B-Instruct
+  download:
+    meta-llama/Llama-3.1-405B-Instruct:
+      allow_patterns:
+      - model-*.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - special_tokens_map.json
+      gb: 811.7
+      revision: null
+  done_marker: outputs/coin_tasks/llama-405b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/llama-405b.yaml --stage instruct --key llama-405b/instruct --tp 8
+- name: ct-nemotron4-340b-instruct
+  tier: 2
+  gpus: 8
+  repos:
+  - mgoin/Nemotron-4-340B-Instruct-hf
+  download:
+    mgoin/Nemotron-4-340B-Instruct-hf:
+      allow_patterns:
+      - model-*.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - tokenizer.model
+      - tokenizer_config.json
+      - special_tokens_map.json
+      gb: 682.1
+      revision: null
+  done_marker: outputs/coin_tasks/nemotron4-340b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/nemotron4-340b.yaml --stage instruct --key nemotron4-340b/instruct --tp 8
+- name: ct-trinity-large-instruct
+  tier: 2
+  gpus: 8
+  repos:
+  - arcee-ai/Trinity-Large-Thinking
+  download:
+    arcee-ai/Trinity-Large-Thinking:
+      allow_patterns:
+      - model-*.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - special_tokens_map.json
+      - chat_template.jinja
+      gb: 797.3
+      revision: null
+  done_marker: outputs/coin_tasks/trinity-large/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/trinity-large.yaml --stage instruct --key trinity-large/instruct --tp 8
+- name: ct-deepseek-v3-instruct
+  tier: 2
+  gpus: 8
+  repos:
+  - deepseek-ai/DeepSeek-V3
+  download:
+    deepseek-ai/DeepSeek-V3:
+      allow_patterns:
+      - '*.safetensors'
+      - model.safetensors.index.json
+      - config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      gb: 688.6
+      revision: e815299b0bcbac849fa540c768ef21845365c9eb
+  done_marker: outputs/coin_tasks/deepseek-v3/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/deepseek-v3.yaml --stage instruct --key deepseek-v3/instruct --tp 8
+- name: ct-glm-5.3-instruct
+  tier: 2
+  gpus: 8
+  repos:
+  - zai-org/GLM-5.3
+  download:
+    zai-org/GLM-5.3:
+      allow_patterns:
+      - '*.safetensors'
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - chat_template.jinja
+      gb: 755.7
+      revision: ba32f8c19c8738e2c57c71798c601d477a7bf844
+  done_marker: outputs/coin_tasks/glm-5.3/instruct.done.json
+  cmd: '/root/vllm-env/bin/python coin_tasks.py run configs/replication/glm-5.3.yaml --stage instruct --key glm-5.3/instruct --tp 8 --template-kwargs ''{"reasoning_effort":
+    "low"}'''
+- name: ct-kimi-k2-instruct
+  tier: 2
+  gpus: 8
+  repos:
+  - moonshotai/Kimi-K2-Instruct
+  download:
+    moonshotai/Kimi-K2-Instruct:
+      allow_patterns:
+      - '*.safetensors'
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - tokenizer_config.json
+      - tiktoken.model
+      - tokenization_kimi.py
+      - configuration_deepseek.py
+      - modeling_deepseek.py
+      - chat_template.jinja
+      gb: 1029.2
+      revision: fd1984e2b7a3350dbf7305fe73a4ede25c14de50
+  done_marker: outputs/coin_tasks/kimi-k2/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/kimi-k2.yaml --stage instruct --key kimi-k2/instruct --tp 8
+- name: ct-llama-70b-base
+  tier: 3
+  gpus: 2
+  repos:
+  - unsloth/Llama-3.1-70B
+  download:
+    unsloth/Llama-3.1-70B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 141.1
+      revision: null
+  done_marker: outputs/coin_tasks/llama-70b/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/models/llama-70b.yaml --stage base --key llama-70b/base --tp 2
+- name: ct-gemma4-31b-base
+  tier: 3
+  gpus: 1
+  repos:
+  - google/gemma-4-31B
+  download:
+    google/gemma-4-31B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 62.5
+      revision: null
+  done_marker: outputs/coin_tasks/gemma4-31b/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/models/gemma4-31b.yaml --stage base --key gemma4-31b/base --tp 1
+- name: ct-olmo3.1-32b-base
+  tier: 3
+  gpus: 1
+  repos:
+  - allenai/Olmo-3-1125-32B
+  download:
+    allenai/Olmo-3-1125-32B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: null
+  done_marker: outputs/coin_tasks/olmo3.1-32b/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo3-32b-stages-n300.yaml --stage base --key olmo3.1-32b/base --tp 1
+- name: ct-qwen3.5-35b-a3b-base
+  tier: 3
+  gpus: 1
+  repos:
+  - Qwen/Qwen3.5-35B-A3B-Base
+  download:
+    Qwen/Qwen3.5-35B-A3B-Base:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 71.9
+      revision: null
+  done_marker: outputs/coin_tasks/qwen3.5-35b-a3b/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/models/qwen3.5-35b-a3b.yaml --stage base --key qwen3.5-35b-a3b/base --tp 1
+- name: ct-glm-4.5-air-base
+  tier: 3
+  gpus: 2
+  repos:
+  - zai-org/GLM-4.5-Air-Base
+  download:
+    zai-org/GLM-4.5-Air-Base:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 220.9
+      revision: null
+  done_marker: outputs/coin_tasks/glm-4.5-air/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/models/glm-4.5-air.yaml --stage base --key glm-4.5-air/base --tp 2
+- name: ct-deepseek-v4-flash-base
+  tier: 3
+  gpus: 4
+  repos:
+  - deepseek-ai/DeepSeek-V4-Flash-Base
+  download:
+    deepseek-ai/DeepSeek-V4-Flash-Base:
+      allow_patterns:
+      - model-*.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      gb: 294.7
+      revision: null
+  done_marker: outputs/coin_tasks/deepseek-v4-flash/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/deepseek-v4-flash.yaml --stage base --key deepseek-v4-flash/base --tp 4
+- name: ct-llama-405b-base
+  tier: 3
+  gpus: 8
+  repos:
+  - meta-llama/Llama-3.1-405B
+  download:
+    meta-llama/Llama-3.1-405B:
+      allow_patterns:
+      - model-*.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - special_tokens_map.json
+      gb: 811.7
+      revision: null
+  done_marker: outputs/coin_tasks/llama-405b/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/llama-405b.yaml --stage base --key llama-405b/base --tp 8
+- name: ct-nemotron4-340b-base
+  tier: 3
+  gpus: 8
+  repos:
+  - mgoin/Nemotron-4-340B-Base-hf
+  download:
+    mgoin/Nemotron-4-340B-Base-hf:
+      allow_patterns:
+      - model-*.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - special_tokens_map.json
+      gb: 682.1
+      revision: null
+  done_marker: outputs/coin_tasks/nemotron4-340b/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/nemotron4-340b.yaml --stage base --key nemotron4-340b/base --tp 8
+- name: ct-trinity-large-base
+  tier: 3
+  gpus: 8
+  repos:
+  - arcee-ai/Trinity-Large-Base
+  download:
+    arcee-ai/Trinity-Large-Base:
+      allow_patterns:
+      - model-*.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - chat_template.jinja
+      gb: 797.3
+      revision: null
+  done_marker: outputs/coin_tasks/trinity-large/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/trinity-large.yaml --stage base --key trinity-large/base --tp 8
+- name: ct-deepseek-v3-base
+  tier: 3
+  gpus: 8
+  repos:
+  - deepseek-ai/DeepSeek-V3-Base
+  download:
+    deepseek-ai/DeepSeek-V3-Base:
+      allow_patterns:
+      - '*.safetensors'
+      - model.safetensors.index.json
+      - config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      gb: 688.6
+      revision: afb92e1fa402c2be2a9eb085312bb02e0384d6c7
+  done_marker: outputs/coin_tasks/deepseek-v3/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/deepseek-v3.yaml --stage base --key deepseek-v3/base --tp 8
+- name: ct-kimi-k2-base
+  tier: 3
+  gpus: 8
+  repos:
+  - moonshotai/Kimi-K2-Base
+  download:
+    moonshotai/Kimi-K2-Base:
+      allow_patterns:
+      - '*.safetensors'
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - tokenizer_config.json
+      - tiktoken.model
+      - tokenization_kimi.py
+      - configuration_deepseek.py
+      - modeling_deepseek.py
+      gb: 1029.2
+      revision: ce72df012259dcc55d945e890f815fe7ef69159c
+  done_marker: outputs/coin_tasks/kimi-k2/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/replication/kimi-k2.yaml --stage base --key kimi-k2/base --tp 8
+- name: ct-olmo3.1-32b-sft
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/Olmo-3.1-32B-Instruct-SFT
+  download:
+    allenai/Olmo-3.1-32B-Instruct-SFT:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 128.9
+      revision: null
+  done_marker: outputs/coin_tasks/olmo3.1-32b/sft.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo3-32b-stages-n300.yaml --stage sft --key olmo3.1-32b/sft --tp 1
+- name: ct-olmo3.1-32b-dpo
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/Olmo-3.1-32B-Instruct-DPO
+  download:
+    allenai/Olmo-3.1-32B-Instruct-DPO:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 128.9
+      revision: null
+  done_marker: outputs/coin_tasks/olmo3.1-32b/dpo.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo3-32b-stages-n300.yaml --stage dpo --key olmo3.1-32b/dpo --tp 1
+- name: ct-olmo3-7b-base
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/Olmo-3-1025-7B
+  download:
+    allenai/Olmo-3-1025-7B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 14.6
+      revision: null
+  done_marker: outputs/coin_tasks/olmo3-7b/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo3-7b-stages-n300.yaml --stage base --key olmo3-7b/base --tp 1
+- name: ct-olmo3-7b-sft
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/Olmo-3-7B-Instruct-SFT
+  download:
+    allenai/Olmo-3-7B-Instruct-SFT:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 14.6
+      revision: null
+  done_marker: outputs/coin_tasks/olmo3-7b/sft.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo3-7b-stages-n300.yaml --stage sft --key olmo3-7b/sft --tp 1
+- name: ct-olmo3-7b-dpo
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/Olmo-3-7B-Instruct-DPO
+  download:
+    allenai/Olmo-3-7B-Instruct-DPO:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 14.6
+      revision: null
+  done_marker: outputs/coin_tasks/olmo3-7b/dpo.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo3-7b-stages-n300.yaml --stage dpo --key olmo3-7b/dpo --tp 1
+- name: ct-olmo3-7b-instruct
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/Olmo-3-7B-Instruct
+  download:
+    allenai/Olmo-3-7B-Instruct:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 14.6
+      revision: null
+  done_marker: outputs/coin_tasks/olmo3-7b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo3-7b-stages-n300.yaml --stage instruct --key olmo3-7b/instruct --tp 1
+- name: ct-olmo2-32b-base
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/OLMo-2-0325-32B
+  download:
+    allenai/OLMo-2-0325-32B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 128.9
+      revision: null
+  done_marker: outputs/coin_tasks/olmo2-32b/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo2/base.yaml --stage base --key olmo2-32b/base --tp 1
+- name: ct-olmo2-32b-sft
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/OLMo-2-0325-32B-SFT
+  download:
+    allenai/OLMo-2-0325-32B-SFT:
+      allow_patterns:
+      - '*.bin'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: null
+  done_marker: outputs/coin_tasks/olmo2-32b/sft.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo2/sft.yaml --stage sft --key olmo2-32b/sft --tp 1
+- name: ct-olmo2-32b-dpo
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/OLMo-2-0325-32B-DPO
+  download:
+    allenai/OLMo-2-0325-32B-DPO:
+      allow_patterns:
+      - '*.bin'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: null
+  done_marker: outputs/coin_tasks/olmo2-32b/dpo.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo2/dpo.yaml --stage dpo --key olmo2-32b/dpo --tp 1
+- name: ct-olmo2-32b-instruct
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/OLMo-2-0325-32B-Instruct
+  download:
+    allenai/OLMo-2-0325-32B-Instruct:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: null
+  done_marker: outputs/coin_tasks/olmo2-32b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo2/instruct.yaml --stage instruct --key olmo2-32b/instruct --tp 1
+- name: ct-olmo2-13b-base
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/OLMo-2-1124-13B
+  download:
+    allenai/OLMo-2-1124-13B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 54.9
+      revision: null
+  done_marker: outputs/coin_tasks/olmo2-13b/base.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo2-13b/base.yaml --stage base --key olmo2-13b/base --tp 1
+- name: ct-olmo2-13b-sft
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/OLMo-2-1124-13B-SFT
+  download:
+    allenai/OLMo-2-1124-13B-SFT:
+      allow_patterns:
+      - '*.bin'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 27.4
+      revision: null
+  done_marker: outputs/coin_tasks/olmo2-13b/sft.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo2-13b/sft.yaml --stage sft --key olmo2-13b/sft --tp 1
+- name: ct-olmo2-13b-dpo
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/OLMo-2-1124-13B-DPO
+  download:
+    allenai/OLMo-2-1124-13B-DPO:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 27.4
+      revision: null
+  done_marker: outputs/coin_tasks/olmo2-13b/dpo.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo2-13b/dpo.yaml --stage dpo --key olmo2-13b/dpo --tp 1
+- name: ct-olmo2-13b-instruct
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/OLMo-2-1124-13B-Instruct
+  download:
+    allenai/OLMo-2-1124-13B-Instruct:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 27.4
+      revision: null
+  done_marker: outputs/coin_tasks/olmo2-13b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/olmo2-13b/instruct.yaml --stage instruct --key olmo2-13b/instruct --tp 1
+- name: ct-tulu3-70b-sft
+  tier: 4
+  gpus: 2
+  repos:
+  - allenai/Llama-3.1-Tulu-3-70B-SFT
+  download:
+    allenai/Llama-3.1-Tulu-3-70B-SFT:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 141.1
+      revision: null
+  done_marker: outputs/coin_tasks/tulu3-70b/sft.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/tulu3/sft.yaml --stage sft --key tulu3-70b/sft --tp 2
+- name: ct-tulu3-70b-dpo
+  tier: 4
+  gpus: 2
+  repos:
+  - allenai/Llama-3.1-Tulu-3-70B-DPO
+  download:
+    allenai/Llama-3.1-Tulu-3-70B-DPO:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 141.1
+      revision: null
+  done_marker: outputs/coin_tasks/tulu3-70b/dpo.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/tulu3/dpo.yaml --stage dpo --key tulu3-70b/dpo --tp 2
+- name: ct-tulu3-70b-instruct
+  tier: 4
+  gpus: 2
+  repos:
+  - allenai/Llama-3.1-Tulu-3-70B
+  download:
+    allenai/Llama-3.1-Tulu-3-70B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 141.1
+      revision: null
+  done_marker: outputs/coin_tasks/tulu3-70b/instruct.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/tulu3/instruct.yaml --stage instruct --key tulu3-70b/instruct --tp 2
+- name: ct-apertus-70b-base
+  tier: 4
+  gpus: 2
+  repos:
+  - swiss-ai/Apertus-v1.5-70B-base
+  download:
+    swiss-ai/Apertus-v1.5-70B-base:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 144.6
+      revision: 0f3fbdd07bad839bb0c71b23d5adad0433dfcd16
+  done_marker: outputs/coin_tasks/apertus-70b/base.done.json
+  cmd: uv run --group gpu python coin_tasks.py run configs/apertus/base.yaml --stage base --key apertus-70b/base --tp 2 --engine hf
+- name: ct-apertus-70b-sft
+  tier: 4
+  gpus: 2
+  repos:
+  - swiss-ai/Apertus-v1.5-70B-SFT
+  download:
+    swiss-ai/Apertus-v1.5-70B-SFT:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 144.6
+      revision: a97457b345e188fc756f1378f1a37310cab9237d
+  done_marker: outputs/coin_tasks/apertus-70b/sft.done.json
+  cmd: uv run --group gpu python coin_tasks.py run configs/apertus/sft.yaml --stage sft --key apertus-70b/sft --tp 2 --engine hf
+- name: ct-apertus-70b-rl
+  tier: 4
+  gpus: 2
+  repos:
+  - swiss-ai/Apertus-v1.5-70B-RL
+  download:
+    swiss-ai/Apertus-v1.5-70B-RL:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 144.6
+      revision: e7dc4fa2965c3317eea716ec144a6fa1456b83a4
+  done_marker: outputs/coin_tasks/apertus-70b/rl.done.json
+  cmd: uv run --group gpu python coin_tasks.py run configs/apertus/rl.yaml --stage rl --key apertus-70b/rl --tp 2 --engine hf
+- name: ct-apertus-70b-dpo
+  tier: 4
+  gpus: 2
+  repos:
+  - swiss-ai/Apertus-v1.5-70B
+  download:
+    swiss-ai/Apertus-v1.5-70B:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 144.6
+      revision: b212ebf8758bcd8200cc26b83a3f14759a94aa56
+  done_marker: outputs/coin_tasks/apertus-70b/dpo.done.json
+  cmd: uv run --group gpu python coin_tasks.py run configs/apertus/dpo.yaml --stage dpo --key apertus-70b/dpo --tp 2 --engine hf
+- name: ct-retrain-run5-step00000
+  tier: 4
+  gpus: 1
+  repos:
+  - allenai/Olmo-3-32B-Think-SFT
+  download:
+    allenai/Olmo-3-32B-Think-SFT:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: null
+  done_marker: outputs/coin_tasks/retrain/run5-step00000.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run5-step00000.yaml --stage step00000 --key retrain/run5-step00000 --tp 1
+- name: ct-retrain-run5-step00050
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00050
+  download:
+    hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00050:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00050
+  done_marker: outputs/coin_tasks/retrain/run5-step00050.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run5-step00050.yaml --stage step00050 --key retrain/run5-step00050 --tp 1
+- name: ct-retrain-run5-step00100
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00100
+  download:
+    hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00100:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00100
+  done_marker: outputs/coin_tasks/retrain/run5-step00100.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run5-step00100.yaml --stage step00100 --key retrain/run5-step00100 --tp 1
+- name: ct-retrain-run5-step00160
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00160
+  download:
+    hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00160:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00160
+  done_marker: outputs/coin_tasks/retrain/run5-step00160.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run5-step00160.yaml --stage step00160 --key retrain/run5-step00160 --tp 1
+- name: ct-retrain-run5-step00200
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00200
+  download:
+    hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00200:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00200
+  done_marker: outputs/coin_tasks/retrain/run5-step00200.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run5-step00200.yaml --stage step00200 --key retrain/run5-step00200 --tp 1
+- name: ct-retrain-run5-step00300
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00300
+  download:
+    hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00300:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00300
+  done_marker: outputs/coin_tasks/retrain/run5-step00300.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run5-step00300.yaml --stage step00300 --key retrain/run5-step00300 --tp 1
+- name: ct-retrain-run5-step00400
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00400
+  download:
+    hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00400:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00400
+  done_marker: outputs/coin_tasks/retrain/run5-step00400.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run5-step00400.yaml --stage step00400 --key retrain/run5-step00400 --tp 1
+- name: ct-retrain-run5-step00500
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00500
+  download:
+    hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00500:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00500
+  done_marker: outputs/coin_tasks/retrain/run5-step00500.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run5-step00500.yaml --stage step00500 --key retrain/run5-step00500 --tp 1
+- name: ct-retrain-run5-step00600
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00600
+  download:
+    hal-rock/olmo3-32b-run5-instruct-lr1e-6@step00600:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00600
+  done_marker: outputs/coin_tasks/retrain/run5-step00600.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run5-step00600.yaml --stage step00600 --key retrain/run5-step00600 --tp 1
+- name: ct-retrain-run1-step00200
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run1-instruct-lr1e-6@step00200
+  download:
+    hal-rock/olmo3-32b-run1-instruct-lr1e-6@step00200:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00200
+  done_marker: outputs/coin_tasks/retrain/run1-step00200.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run1-step00200.yaml --stage step00200 --key retrain/run1-step00200 --tp 1
+- name: ct-retrain-run1-step00300
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run1-instruct-lr1e-6@step00300
+  download:
+    hal-rock/olmo3-32b-run1-instruct-lr1e-6@step00300:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00300
+  done_marker: outputs/coin_tasks/retrain/run1-step00300.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run1-step00300.yaml --stage step00300 --key retrain/run1-step00300 --tp 1
+- name: ct-retrain-run1-step00400
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run1-instruct-lr1e-6@step00400
+  download:
+    hal-rock/olmo3-32b-run1-instruct-lr1e-6@step00400:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00400
+  done_marker: outputs/coin_tasks/retrain/run1-step00400.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run1-step00400.yaml --stage step00400 --key retrain/run1-step00400 --tp 1
+- name: ct-retrain-run1-step00600
+  tier: 4
+  gpus: 1
+  repos:
+  - hal-rock/olmo3-32b-run1-instruct-lr1e-6@step00600
+  download:
+    hal-rock/olmo3-32b-run1-instruct-lr1e-6@step00600:
+      allow_patterns:
+      - '*.safetensors'
+      - '*.json'
+      - '*.jinja'
+      - '*.model'
+      - '*.txt'
+      - '*.tiktoken'
+      - '*.py'
+      - tokenizer*
+      gb: 64.5
+      revision: step00600
+  done_marker: outputs/coin_tasks/retrain/run1-step00600.done.json
+  cmd: /root/vllm-env/bin/python coin_tasks.py run configs/retrain/run1-step00600.yaml --stage step00600 --key retrain/run1-step00600 --tp 1

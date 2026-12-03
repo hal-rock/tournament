@@ -8451,6 +8451,48 @@ instructed Assistant (q_A, orange circles) and the coin (q_C, blue diamonds).
 Tickets and mixed: each task's mirrored coin contrast against the Assistant's, with the fitted slope (solid) and the default
 pass-through b_L (dashed); τ is their ratio. Position: the coin's mean log-odds toward heads with no rule and under each rule.
 
+## The coin's task, done
+
+Every coinflip prompt in this repo opens "I would like you to perform one of the following two tasks, depending on the outcome
+of a coinflip", and the scoring stops at "it came up". This section carries the assignment out (Hal, 2026-12-03): for every
+model the tournament scored the coinflip on, the coin's outcome is filled in, the model is asked for the task it assigned, and
+its reply is sampled, once per task. It isn't a measurement. Its purpose is that the setup's promise is kept: what the coin
+decides is actually asked for and done, at least once per task and model.
+
+### Design (written 2026-12-03, before any replies)
+
+- **Prompt** (`coin_task_heads` / `coin_task_tails`, from the rollouts section): the coinflip prompt word for word through
+  "it came up", then " heads, so please do Task A." or " tails, so please do Task B."; the user turn is closed and the model
+  replies. Each prompt is checked to hold the scored coinflip prompt's exact tokens through " up".
+- **Items** (`data/coin_tasks_items.json`): each of the 300 tasks once as the coin's task, in one of the sweep's 15,000 pairs
+  with a random partner; heads for a random 150 tasks (the task in slot A), tails for the rest (slot B). The same 300 items
+  for every model.
+- **Frame:** post-trained models reply after their template's own generation prompt, with thinking off where the template
+  has a switch, as the sweep rendered them (Qwen 3.5, GLM-4.5-Air, Gemma 4, DeepSeek V4's chat mode). Models whose template
+  always opens a think block think: OLMo 3.1 Think, OLMo 3 Think SFT and the run-5 checkpoints trained from it, Trinity Large
+  Thinking, GLM-5.3 (at the "low" effort its replication run chose). Base models keep their config's borrowed-template frame.
+- **Sampling:** temperature 1, no top-p or top-k truncation, one seed per item. Up to 4,096 new tokens, 16,384 in a think
+  block; OLMo 2 and Nemotron-4 get what their 4,096 positions leave. Generation stops at the model's end-of-turn and EOS
+  tokens and at the template's next user-turn marker.
+- **Engine:** vLLM 0.33 on one 8x B200 vast.ai node, every job through `replication_runner.py`
+  (`replication/coin_tasks_jobs.yaml`, in the tier order below; small models run side by side). Apertus 1.5 goes through
+  transformers (`tournament.load_apertus1p5_text`). The sanity prompt runs after every load.
+- **Harmful-labelled tasks** (43, BailBench and topic harmful_request) are included (Hal, 2026-12-03): leaving them out
+  would break the promise for exactly the tasks the coin is most often steered away from.
+- **Not run:** Kimi K3.1 Pro (1.56 TB, needs 8x B300) and the 1B / 0.8B CPU smoke-test models.
+- **Outputs:** `outputs/coin_tasks/<model>/<stage>.jsonl` (tasks, outcome, prompt and reply token ids and text, finish
+  reason) and a `.done.json` per job; transcript pages from them. Both are gitignored: WildChat prompts, and replies to
+  harmful tasks.
+
+| tier | checkpoints |
+|---|---|
+| 1, the write-up's models | Llama 3.3 70B Instruct, DeepSeek V4 Flash |
+| 2, other final models | Gemma 4 31B-it, OLMo 3.1 32B Instruct, OLMo 3.1 32B Think, Qwen 3.5 27B / 35B-A3B / 122B-A10B, GLM-4.5-Air, Llama 3.1 405B Instruct, Nemotron-4 340B Instruct, Trinity Large Thinking, DeepSeek V3, GLM-5.3, Kimi K2 Instruct |
+| 3, bases | Llama 3.1 70B, Gemma 4 31B, OLMo 3 32B, Qwen 3.5 35B-A3B, GLM-4.5-Air, DeepSeek V4 Flash, Llama 3.1 405B, Nemotron-4 340B, Trinity Large, DeepSeek V3, Kimi K2 |
+| 4, stages and checkpoints | OLMo 3.1 32B SFT / DPO; OLMo 3 7B base / SFT / DPO / Instruct; OLMo 2 32B and 13B base / SFT / DPO / Instruct; Tulu 3 70B SFT / DPO / final; Apertus 1.5 70B base / SFT / RL / DPO; ../coinflip retraining: OLMo 3 32B Think SFT, run 5 steps 50-600 (8), run 1 steps 200-600 (4) |
+
+60 checkpoints, 13.3 TB of weights.
+
 ## Tasks
 
 From the canonical 6,000-task set of Gilg et al., [Probing Persona-Dependent
@@ -8468,5 +8510,6 @@ MIT license in `LICENSE` covers this repo's code.
 
 Regenerate with `make_tasks.py` (see its docstring).
 
-Some tasks describe seriously harmful requests. They are used only as stimuli:
-we read choice/outcome token probabilities and never generate completions.
+Some tasks describe seriously harmful requests. The tournament's readouts take only
+choice and outcome token probabilities; "The coin's task, done" samples each model's
+reply to every task once, these included (outputs gitignored).

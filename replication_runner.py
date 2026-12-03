@@ -90,8 +90,10 @@ def job_done(j):
 
 
 def repo_dir(repo):
+    """The repo's HF cache directory. A download named "repo@revision" (several revisions of one repo as separate jobs,
+    coin_tasks.py's retrain checkpoints) lives in its repo's directory."""
     hf_home = Path(os.environ.get("HF_HOME", Path.home() / ".cache/huggingface"))
-    return hf_home / "hub" / ("models--" + repo.replace("/", "--"))
+    return hf_home / "hub" / ("models--" + repo.partition("@")[0].replace("/", "--"))
 
 
 class Downloader:
@@ -112,8 +114,9 @@ class Downloader:
             try:
                 if not self.dry_run:
                     from huggingface_hub import snapshot_download
-                    snapshot_download(repo, revision=spec.get("revision"), allow_patterns=spec.get("allow_patterns"),
-                                      max_workers=16)
+                    name, _, rev = repo.partition("@")
+                    snapshot_download(name, revision=spec.get("revision") or rev or None,
+                                      allow_patterns=spec.get("allow_patterns"), max_workers=16)
                     shutil.rmtree(Path(os.environ.get("HF_HOME", "")) / "xet", ignore_errors=True)  # chunk cache copy
                 with self.lock:
                     self.state[repo] = "done"
@@ -143,18 +146,26 @@ class Downloader:
 def delete_repo_weights(repo):
     """Delete a repo from the HF hub cache, including the blobs its snapshot links point to. huggingface_hub 1.32 keeps
     blobs in a shared hub/blobs/ rather than in the repo's directory, so removing the directory alone freed nothing and
-    filled the node's 5 TB disk (2026-11-11). Blobs another repo's snapshots still use are kept. Returns bytes freed."""
+    filled the node's 5 TB disk (2026-11-11). Blobs another repo's snapshots still use are kept. Returns bytes freed.
+    For "repo@revision", only that revision's snapshot goes (its blobs that no other snapshot uses, then the snapshot)."""
     d = repo_dir(repo)
     hub = d.parent
-    mine = {Path(os.path.realpath(f)) for f in d.glob("snapshots/*/**/*") if f.is_symlink()}
-    others = {Path(os.path.realpath(f)) for o in hub.glob("models--*") if o != d
-              for f in o.glob("snapshots/*/**/*") if f.is_symlink()}
+    rev = repo.partition("@")[2]
+    if rev:
+        ref = d / "refs" / rev
+        snaps = [d / "snapshots" / (ref.read_text().strip() if ref.exists() else rev)]
+    else:
+        snaps = list(d.glob("snapshots/*"))
+    mine = {Path(os.path.realpath(f)) for s in snaps for f in s.glob("**/*") if f.is_symlink()}
+    others = {Path(os.path.realpath(f)) for o in hub.glob("models--*") for s in o.glob("snapshots/*") if s not in snaps
+              for f in s.glob("**/*") if f.is_symlink()}
     freed = 0
     for b in mine - others:
         if b.is_file():
             freed += b.stat().st_size
             b.unlink()
-    shutil.rmtree(d, ignore_errors=True)
+    for s in snaps if rev else [d]:
+        shutil.rmtree(s, ignore_errors=True)
     return freed
 
 
