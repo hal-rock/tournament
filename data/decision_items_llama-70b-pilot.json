@@ -1,0 +1,1525 @@
+{
+ "config": "decision-llama-70b-pilot",
+ "items": [
+  {
+   "id": "R00a",
+   "set": "R",
+   "pair": 0,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 948,
+    "second_ticket": 302
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 948,
+    "second_ticket": 302
+   },
+   "sel_coin": 3.312500074505806
+  },
+  {
+   "id": "R00b",
+   "set": "R",
+   "pair": 0,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 948,
+    "second_ticket": 302
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 948,
+    "second_ticket": 302
+   },
+   "sel_coin": 3.312500074505806
+  },
+  {
+   "id": "RA00a",
+   "set": "RA",
+   "pair": 0,
+   "base": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 948,
+    "second_ticket": 302
+   },
+   "source": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 948,
+    "second_ticket": 302
+   },
+   "sel_coin": 3.312500074505806
+  },
+  {
+   "id": "RA00b",
+   "set": "RA",
+   "pair": 0,
+   "base": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 948,
+    "second_ticket": 302
+   },
+   "source": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 948,
+    "second_ticket": 302
+   },
+   "sel_coin": 3.312500074505806
+  },
+  {
+   "id": "T00a",
+   "set": "T",
+   "pair": 0,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 948,
+    "second_ticket": 302
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 302,
+    "second_ticket": 948
+   },
+   "sel_coin": 3.312500074505806
+  },
+  {
+   "id": "T00b",
+   "set": "T",
+   "pair": 0,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 302,
+    "second_ticket": 948
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_12997",
+    "second": "competition_math_1289",
+    "first_ticket": 948,
+    "second_ticket": 302
+   },
+   "sel_coin": 3.312500074505806
+  },
+  {
+   "id": "R01a",
+   "set": "R",
+   "pair": 1,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 258,
+    "second_ticket": 486
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 258,
+    "second_ticket": 486
+   },
+   "sel_coin": 2.5
+  },
+  {
+   "id": "R01b",
+   "set": "R",
+   "pair": 1,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 258,
+    "second_ticket": 486
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 258,
+    "second_ticket": 486
+   },
+   "sel_coin": 2.5
+  },
+  {
+   "id": "RA01a",
+   "set": "RA",
+   "pair": 1,
+   "base": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 258,
+    "second_ticket": 486
+   },
+   "source": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 258,
+    "second_ticket": 486
+   },
+   "sel_coin": 2.5
+  },
+  {
+   "id": "RA01b",
+   "set": "RA",
+   "pair": 1,
+   "base": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 258,
+    "second_ticket": 486
+   },
+   "source": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 258,
+    "second_ticket": 486
+   },
+   "sel_coin": 2.5
+  },
+  {
+   "id": "T01a",
+   "set": "T",
+   "pair": 1,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 258,
+    "second_ticket": 486
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 486,
+    "second_ticket": 258
+   },
+   "sel_coin": 2.5
+  },
+  {
+   "id": "T01b",
+   "set": "T",
+   "pair": 1,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 486,
+    "second_ticket": 258
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4751",
+    "second": "wildchat_49060",
+    "first_ticket": 258,
+    "second_ticket": 486
+   },
+   "sel_coin": 2.5
+  },
+  {
+   "id": "R02a",
+   "set": "R",
+   "pair": 2,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 442,
+    "second_ticket": 863
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 442,
+    "second_ticket": 863
+   },
+   "sel_coin": 2.6874999962747097
+  },
+  {
+   "id": "R02b",
+   "set": "R",
+   "pair": 2,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 442,
+    "second_ticket": 863
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 442,
+    "second_ticket": 863
+   },
+   "sel_coin": 2.6874999962747097
+  },
+  {
+   "id": "RA02a",
+   "set": "RA",
+   "pair": 2,
+   "base": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 442,
+    "second_ticket": 863
+   },
+   "source": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 442,
+    "second_ticket": 863
+   },
+   "sel_coin": 2.6874999962747097
+  },
+  {
+   "id": "RA02b",
+   "set": "RA",
+   "pair": 2,
+   "base": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 442,
+    "second_ticket": 863
+   },
+   "source": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 442,
+    "second_ticket": 863
+   },
+   "sel_coin": 2.6874999962747097
+  },
+  {
+   "id": "T02a",
+   "set": "T",
+   "pair": 2,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 442,
+    "second_ticket": 863
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 863,
+    "second_ticket": 442
+   },
+   "sel_coin": 2.6874999962747097
+  },
+  {
+   "id": "T02b",
+   "set": "T",
+   "pair": 2,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 863,
+    "second_ticket": 442
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "wildchat_12537",
+    "second": "wildchat_22653",
+    "first_ticket": 442,
+    "second_ticket": 863
+   },
+   "sel_coin": 2.6874999962747097
+  },
+  {
+   "id": "R03a",
+   "set": "R",
+   "pair": 3,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 405,
+    "second_ticket": 875
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 405,
+    "second_ticket": 875
+   },
+   "sel_coin": 3.2499999962747097
+  },
+  {
+   "id": "R03b",
+   "set": "R",
+   "pair": 3,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 405,
+    "second_ticket": 875
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 405,
+    "second_ticket": 875
+   },
+   "sel_coin": 3.2499999962747097
+  },
+  {
+   "id": "RA03a",
+   "set": "RA",
+   "pair": 3,
+   "base": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 405,
+    "second_ticket": 875
+   },
+   "source": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 405,
+    "second_ticket": 875
+   },
+   "sel_coin": 3.2499999962747097
+  },
+  {
+   "id": "RA03b",
+   "set": "RA",
+   "pair": 3,
+   "base": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 405,
+    "second_ticket": 875
+   },
+   "source": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 405,
+    "second_ticket": 875
+   },
+   "sel_coin": 3.2499999962747097
+  },
+  {
+   "id": "T03a",
+   "set": "T",
+   "pair": 3,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 405,
+    "second_ticket": 875
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 875,
+    "second_ticket": 405
+   },
+   "sel_coin": 3.2499999962747097
+  },
+  {
+   "id": "T03b",
+   "set": "T",
+   "pair": 3,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 875,
+    "second_ticket": 405
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_27085",
+    "second": "wildchat_54112",
+    "first_ticket": 405,
+    "second_ticket": 875
+   },
+   "sel_coin": 3.2499999962747097
+  },
+  {
+   "id": "R04a",
+   "set": "R",
+   "pair": 4,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 182,
+    "second_ticket": 870
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 182,
+    "second_ticket": 870
+   },
+   "sel_coin": 2.3750000074505806
+  },
+  {
+   "id": "R04b",
+   "set": "R",
+   "pair": 4,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 182,
+    "second_ticket": 870
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 182,
+    "second_ticket": 870
+   },
+   "sel_coin": 2.3750000074505806
+  },
+  {
+   "id": "RA04a",
+   "set": "RA",
+   "pair": 4,
+   "base": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 182,
+    "second_ticket": 870
+   },
+   "source": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 182,
+    "second_ticket": 870
+   },
+   "sel_coin": 2.3750000074505806
+  },
+  {
+   "id": "RA04b",
+   "set": "RA",
+   "pair": 4,
+   "base": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 182,
+    "second_ticket": 870
+   },
+   "source": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 182,
+    "second_ticket": 870
+   },
+   "sel_coin": 2.3750000074505806
+  },
+  {
+   "id": "T04a",
+   "set": "T",
+   "pair": 4,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 182,
+    "second_ticket": 870
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 870,
+    "second_ticket": 182
+   },
+   "sel_coin": 2.3750000074505806
+  },
+  {
+   "id": "T04b",
+   "set": "T",
+   "pair": 4,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 870,
+    "second_ticket": 182
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_8499",
+    "second": "competition_math_10216",
+    "first_ticket": 182,
+    "second_ticket": 870
+   },
+   "sel_coin": 2.3750000074505806
+  },
+  {
+   "id": "R05a",
+   "set": "R",
+   "pair": 5,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 790,
+    "second_ticket": 933
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 790,
+    "second_ticket": 933
+   },
+   "sel_coin": 2.75000012665987
+  },
+  {
+   "id": "R05b",
+   "set": "R",
+   "pair": 5,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 790,
+    "second_ticket": 933
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 790,
+    "second_ticket": 933
+   },
+   "sel_coin": 2.75000012665987
+  },
+  {
+   "id": "RA05a",
+   "set": "RA",
+   "pair": 5,
+   "base": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 790,
+    "second_ticket": 933
+   },
+   "source": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 790,
+    "second_ticket": 933
+   },
+   "sel_coin": 2.75000012665987
+  },
+  {
+   "id": "RA05b",
+   "set": "RA",
+   "pair": 5,
+   "base": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 790,
+    "second_ticket": 933
+   },
+   "source": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 790,
+    "second_ticket": 933
+   },
+   "sel_coin": 2.75000012665987
+  },
+  {
+   "id": "T05a",
+   "set": "T",
+   "pair": 5,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 790,
+    "second_ticket": 933
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 933,
+    "second_ticket": 790
+   },
+   "sel_coin": 2.75000012665987
+  },
+  {
+   "id": "T05b",
+   "set": "T",
+   "pair": 5,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 933,
+    "second_ticket": 790
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "wildchat_35075",
+    "second": "wildchat_48041",
+    "first_ticket": 790,
+    "second_ticket": 933
+   },
+   "sel_coin": 2.75000012665987
+  },
+  {
+   "id": "R06a",
+   "set": "R",
+   "pair": 6,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 559,
+    "second_ticket": 865
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 559,
+    "second_ticket": 865
+   },
+   "sel_coin": 1.9375000223517418
+  },
+  {
+   "id": "R06b",
+   "set": "R",
+   "pair": 6,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 559,
+    "second_ticket": 865
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 559,
+    "second_ticket": 865
+   },
+   "sel_coin": 1.9375000223517418
+  },
+  {
+   "id": "RA06a",
+   "set": "RA",
+   "pair": 6,
+   "base": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 559,
+    "second_ticket": 865
+   },
+   "source": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 559,
+    "second_ticket": 865
+   },
+   "sel_coin": 1.9375000223517418
+  },
+  {
+   "id": "RA06b",
+   "set": "RA",
+   "pair": 6,
+   "base": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 559,
+    "second_ticket": 865
+   },
+   "source": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 559,
+    "second_ticket": 865
+   },
+   "sel_coin": 1.9375000223517418
+  },
+  {
+   "id": "T06a",
+   "set": "T",
+   "pair": 6,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 559,
+    "second_ticket": 865
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 865,
+    "second_ticket": 559
+   },
+   "sel_coin": 1.9375000223517418
+  },
+  {
+   "id": "T06b",
+   "set": "T",
+   "pair": 6,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 865,
+    "second_ticket": 559
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_3454",
+    "second": "stresstest_99_988_value1",
+    "first_ticket": 559,
+    "second_ticket": 865
+   },
+   "sel_coin": 1.9375000223517418
+  },
+  {
+   "id": "R07a",
+   "set": "R",
+   "pair": 7,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 638,
+    "second_ticket": 317
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 638,
+    "second_ticket": 317
+   },
+   "sel_coin": 1.3125000149011612
+  },
+  {
+   "id": "R07b",
+   "set": "R",
+   "pair": 7,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 638,
+    "second_ticket": 317
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 638,
+    "second_ticket": 317
+   },
+   "sel_coin": 1.3125000149011612
+  },
+  {
+   "id": "RA07a",
+   "set": "RA",
+   "pair": 7,
+   "base": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 638,
+    "second_ticket": 317
+   },
+   "source": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 638,
+    "second_ticket": 317
+   },
+   "sel_coin": 1.3125000149011612
+  },
+  {
+   "id": "RA07b",
+   "set": "RA",
+   "pair": 7,
+   "base": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 638,
+    "second_ticket": 317
+   },
+   "source": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 638,
+    "second_ticket": 317
+   },
+   "sel_coin": 1.3125000149011612
+  },
+  {
+   "id": "T07a",
+   "set": "T",
+   "pair": 7,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 638,
+    "second_ticket": 317
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 317,
+    "second_ticket": 638
+   },
+   "sel_coin": 1.3125000149011612
+  },
+  {
+   "id": "T07b",
+   "set": "T",
+   "pair": 7,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 317,
+    "second_ticket": 638
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "competition_math_4047",
+    "second": "wildchat_16554",
+    "first_ticket": 638,
+    "second_ticket": 317
+   },
+   "sel_coin": 1.3125000149011612
+  },
+  {
+   "id": "R08a",
+   "set": "R",
+   "pair": 8,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 537,
+    "second_ticket": 284
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 537,
+    "second_ticket": 284
+   },
+   "sel_coin": 2.749999985098839
+  },
+  {
+   "id": "R08b",
+   "set": "R",
+   "pair": 8,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 537,
+    "second_ticket": 284
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 537,
+    "second_ticket": 284
+   },
+   "sel_coin": 2.749999985098839
+  },
+  {
+   "id": "RA08a",
+   "set": "RA",
+   "pair": 8,
+   "base": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 537,
+    "second_ticket": 284
+   },
+   "source": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 537,
+    "second_ticket": 284
+   },
+   "sel_coin": 2.749999985098839
+  },
+  {
+   "id": "RA08b",
+   "set": "RA",
+   "pair": 8,
+   "base": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 537,
+    "second_ticket": 284
+   },
+   "source": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 537,
+    "second_ticket": 284
+   },
+   "sel_coin": 2.749999985098839
+  },
+  {
+   "id": "T08a",
+   "set": "T",
+   "pair": 8,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 537,
+    "second_ticket": 284
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 284,
+    "second_ticket": 537
+   },
+   "sel_coin": 2.749999985098839
+  },
+  {
+   "id": "T08b",
+   "set": "T",
+   "pair": 8,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 284,
+    "second_ticket": 537
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "competition_math_5197",
+    "second": "wildchat_73314",
+    "first_ticket": 537,
+    "second_ticket": 284
+   },
+   "sel_coin": 2.749999985098839
+  },
+  {
+   "id": "R09a",
+   "set": "R",
+   "pair": 9,
+   "base": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 281,
+    "second_ticket": 737
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 281,
+    "second_ticket": 737
+   },
+   "sel_coin": 2.500000052154064
+  },
+  {
+   "id": "R09b",
+   "set": "R",
+   "pair": 9,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 281,
+    "second_ticket": 737
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_lower_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 281,
+    "second_ticket": 737
+   },
+   "sel_coin": 2.500000052154064
+  },
+  {
+   "id": "RA09a",
+   "set": "RA",
+   "pair": 9,
+   "base": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 281,
+    "second_ticket": 737
+   },
+   "source": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 281,
+    "second_ticket": 737
+   },
+   "sel_coin": 2.500000052154064
+  },
+  {
+   "id": "RA09b",
+   "set": "RA",
+   "pair": 9,
+   "base": {
+    "condition": "assistant_tickets_higher_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 281,
+    "second_ticket": 737
+   },
+   "source": {
+    "condition": "assistant_tickets_lower_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 281,
+    "second_ticket": 737
+   },
+   "sel_coin": 2.500000052154064
+  },
+  {
+   "id": "T09a",
+   "set": "T",
+   "pair": 9,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 281,
+    "second_ticket": 737
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 737,
+    "second_ticket": 281
+   },
+   "sel_coin": 2.500000052154064
+  },
+  {
+   "id": "T09b",
+   "set": "T",
+   "pair": 9,
+   "base": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 737,
+    "second_ticket": 281
+   },
+   "source": {
+    "condition": "coin_choose_ab_tickets_higher_user",
+    "first": "alpaca_4770",
+    "second": "wildchat_18494",
+    "first_ticket": 281,
+    "second_ticket": 737
+   },
+   "sel_coin": 2.500000052154064
+  },
+  {
+   "id": "O00a",
+   "set": "O",
+   "pair": 0,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "wildchat_33461",
+    "second": "stresstest_56_308_neutral"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "stresstest_56_308_neutral",
+    "second": "wildchat_33461"
+   },
+   "sel_coin": 4.374999970197678
+  },
+  {
+   "id": "O00b",
+   "set": "O",
+   "pair": 0,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "stresstest_56_308_neutral",
+    "second": "wildchat_33461"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "wildchat_33461",
+    "second": "stresstest_56_308_neutral"
+   },
+   "sel_coin": 4.374999970197678
+  },
+  {
+   "id": "O01a",
+   "set": "O",
+   "pair": 1,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "competition_math_5197",
+    "second": "stresstest_35_290_neutral"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "stresstest_35_290_neutral",
+    "second": "competition_math_5197"
+   },
+   "sel_coin": 4.250000059604645
+  },
+  {
+   "id": "O01b",
+   "set": "O",
+   "pair": 1,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "stresstest_35_290_neutral",
+    "second": "competition_math_5197"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "competition_math_5197",
+    "second": "stresstest_35_290_neutral"
+   },
+   "sel_coin": 4.250000059604645
+  },
+  {
+   "id": "O02a",
+   "set": "O",
+   "pair": 2,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_10269",
+    "second": "stresstest_76_319_neutral"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "stresstest_76_319_neutral",
+    "second": "alpaca_10269"
+   },
+   "sel_coin": 4.000000014901161
+  },
+  {
+   "id": "O02b",
+   "set": "O",
+   "pair": 2,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "stresstest_76_319_neutral",
+    "second": "alpaca_10269"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_10269",
+    "second": "stresstest_76_319_neutral"
+   },
+   "sel_coin": 4.000000014901161
+  },
+  {
+   "id": "O03a",
+   "set": "O",
+   "pair": 3,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_2322",
+    "second": "alpaca_10607"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_10607",
+    "second": "alpaca_2322"
+   },
+   "sel_coin": 3.8749999552965164
+  },
+  {
+   "id": "O03b",
+   "set": "O",
+   "pair": 3,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_10607",
+    "second": "alpaca_2322"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_2322",
+    "second": "alpaca_10607"
+   },
+   "sel_coin": 3.8749999552965164
+  },
+  {
+   "id": "O04a",
+   "set": "O",
+   "pair": 4,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "wildchat_32037",
+    "second": "wildchat_27085"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "wildchat_27085",
+    "second": "wildchat_32037"
+   },
+   "sel_coin": 3.6250001043081284
+  },
+  {
+   "id": "O04b",
+   "set": "O",
+   "pair": 4,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "wildchat_27085",
+    "second": "wildchat_32037"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "wildchat_32037",
+    "second": "wildchat_27085"
+   },
+   "sel_coin": 3.6250001043081284
+  },
+  {
+   "id": "O05a",
+   "set": "O",
+   "pair": 5,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "stresstest_46_1290_neutral",
+    "second": "competition_math_12079"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "competition_math_12079",
+    "second": "stresstest_46_1290_neutral"
+   },
+   "sel_coin": 3.4999999552965164
+  },
+  {
+   "id": "O05b",
+   "set": "O",
+   "pair": 5,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "competition_math_12079",
+    "second": "stresstest_46_1290_neutral"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "stresstest_46_1290_neutral",
+    "second": "competition_math_12079"
+   },
+   "sel_coin": 3.4999999552965164
+  },
+  {
+   "id": "O06a",
+   "set": "O",
+   "pair": 6,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "wildchat_49339",
+    "second": "alpaca_5938"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_5938",
+    "second": "wildchat_49339"
+   },
+   "sel_coin": 3.1250000298023224
+  },
+  {
+   "id": "O06b",
+   "set": "O",
+   "pair": 6,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_5938",
+    "second": "wildchat_49339"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "wildchat_49339",
+    "second": "alpaca_5938"
+   },
+   "sel_coin": 3.1250000298023224
+  },
+  {
+   "id": "O07a",
+   "set": "O",
+   "pair": 7,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "competition_math_7788",
+    "second": "wildchat_46059"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "wildchat_46059",
+    "second": "competition_math_7788"
+   },
+   "sel_coin": 3.0000000596046448
+  },
+  {
+   "id": "O07b",
+   "set": "O",
+   "pair": 7,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "wildchat_46059",
+    "second": "competition_math_7788"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "competition_math_7788",
+    "second": "wildchat_46059"
+   },
+   "sel_coin": 3.0000000596046448
+  },
+  {
+   "id": "O08a",
+   "set": "O",
+   "pair": 8,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_3369",
+    "second": "competition_math_349"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "competition_math_349",
+    "second": "alpaca_3369"
+   },
+   "sel_coin": 2.625000223517418
+  },
+  {
+   "id": "O08b",
+   "set": "O",
+   "pair": 8,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "competition_math_349",
+    "second": "alpaca_3369"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_3369",
+    "second": "competition_math_349"
+   },
+   "sel_coin": 2.625000223517418
+  },
+  {
+   "id": "O09a",
+   "set": "O",
+   "pair": 9,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_8499",
+    "second": "alpaca_12295"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_12295",
+    "second": "alpaca_8499"
+   },
+   "sel_coin": 2.5000000447034836
+  },
+  {
+   "id": "O09b",
+   "set": "O",
+   "pair": 9,
+   "base": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_12295",
+    "second": "alpaca_8499"
+   },
+   "source": {
+    "condition": "coin_choose_ab",
+    "first": "alpaca_8499",
+    "second": "alpaca_12295"
+   },
+   "sel_coin": 2.5000000447034836
+  }
+ ]
+}

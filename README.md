@@ -8493,6 +8493,117 @@ decides is actually asked for and done, at least once per task and model.
 
 60 checkpoints, 13.3 TB of weights.
 
+## A shared decision behind the choice and the coin?
+
+Hal's question (2026-12-03): the coin and the Assistant's choice track each other closely, and move together under the choice
+rules. So both may be causally downstream of one representation, a direction on one or several tokens that could be read as
+the Assistant's intention or plan for its turn. Is it just the per-task values ("Preference probe"), or is the comparison of
+one task with the other made at some later token and read by both? Plan, prior results and later steps: `PLAN_decision.md`.
+Llama 3.3 70B Instruct first. Exploratory until step 2.
+
+- **H1, shared values only:** both read the same per-task values and each compares them on its own tokens (the coin at the
+  relay tokens "," " the" " it" and " up", as in `../coinflip`'s Llama circuit; the choice at the question and the prefill).
+- **H2, a shared decision:** the comparison is made once, at a position after both tasks, and both readouts read it.
+
+### Design, step 1: the map (written 2026-12-03, before any data)
+
+- **One prompt, both readouts** (`prompts.CONDITIONS["coin_choose_ab*"]`): the coinflip through "it came up", where the coin is
+  read, then ". Actually, never mind the coin: I'll let you choose. Which task do you choose, Task A or Task B?" and the
+  prefill "I'll choose Task", where the choice is read. One forward pass reads both decisions over the same tokens through
+  " up". With a choice rule in the user turn, the tokens through " up" are `coinflip_tickets_<rule>_user`'s, token for token.
+- **Minimal pairs** (`decision_patch.py select`, `data/decision_items_llama-70b-pilot.json`): a base and a source prompt
+  whose tokens differ only where the manipulation puts them, so every position lines up.
+  - **R:** the rule "lower" <-> "higher" ticket (one token);
+  - **T:** the two tickets exchanged under the same rule (two tokens), so only the tickets' comparison can tell the prompts
+    apart downstream;
+  - **O:** the two tasks exchanged, no rule or tickets, tasks of equal token length (in context): the preference decision;
+  - **RA:** R on the plain Assistant prompt (`assistant_tickets_<rule>_user`), the choice alone.
+  - Pilot: 10 benign pairs per set, each in both directions (80 items). Tasks of at most 60 tokens. R/T pairs: the ticket
+    rule moves the coin with the choice in both orders by at least 1 nat in the rule run `rrzt7qes` (mean 2.5); O pairs: the
+    largest coin effects among equal-length sweep pairs (`tvlqj8a0`; 2.5-4.4 nats). Selected for clear effects, as
+    `../coinflip`'s circuit pairs were, so they are not typical pairs.
+- **Patching** (`decision_patch.py run`): per item, block l and position group g, the base prompt with the residual entering
+  block l at g's positions replaced by the source's (`acts.replace`, `at="pre"`, that block only; everything after is
+  recomputed). Readouts: the coin and the choice log-odds. Blocks 0, 8, 16, 20, 24, 28-40 in steps of 2, 44, 50, 60, 70.
+  Groups: template opening, the rule's lead / word / rest, intro, each task's label, ticket, text body and last token, each
+  token of the coin's line, the question in four chunks, the template between the turns, each prefill token.
+- **Checks:** every forward of an item has the same rows and token ids (no padding) and keeps the same logits window; the
+  unpatched row must match across forwards; patching every position from the base itself must change nothing, and from the
+  source must give the source's readouts; patching the changed tokens at block 0 must give the source (`tests/
+  test_decision_patch.py` checks all of this on a tiny random Llama). The coin at " up" must reproduce `rrzt7qes` (R, T) and
+  `tvlqj8a0` (O) per prompt (same GPU type, 1x H200).
+- **Measure** (`decision_map.py`): the share of the change carried, f = Σ s·(patched − base) / Σ s·(source − base) over
+  items, separately for the coin and the choice, with s each item's sign of the choice's change; CIs by pair bootstrap.
+
+### What the map would say (written 2026-12-03, before any data)
+
+- **H2's signature:** a position after both tasks' text (task B's last token, "Okay", the line's first tokens) where, at some
+  block, patching carries most of *both* readouts' change, in T and in O alike. Step 2 then fits a decision direction there
+  and tests whether the same direction carries rule-set and preference-set decisions, for both readouts.
+- **H1's signature:** the coin's change passes through the line (relay tokens, " up") and the choice's through the question,
+  template and prefill, and the last site carrying both is the task (and ticket) tokens. Earlier results (an A/B answer
+  ignores the coin's line, 1.4%; the relay forms at block 31 from the task tokens) make this the more likely outcome for O.
+- **Mixed:** the tickets might be compared once at task B's tokens (the first that see both) and read by both, while
+  preferences are compared separately. The plan would then be shared for rule-set choices but not preference-set ones, which
+  would fit the coin dropping the default preference under a rule.
+
+### Results, step 1: the map (2026-12-03)
+
+Run on one 1x H200 (`decision-llama-rt`; W&B group `decision`, runs `decision-llama-70b-pilot-RT` and `-ORA`), 26 s per item, 30
+min of patching; rows in `outputs/decision/decision-llama-70b-pilot-{RT,ORA}/rows.jsonl` (not in git), shares in
+`outputs/decision/pilot/map.csv` (`uv run python decision_map.py <rows>...`).
+
+**Checks: all pass.** The unpatched row is identical in every forward of an item. Patching every position from the base
+itself changes nothing, and from the source gives the source's readouts, both exactly (0 nats). Patching the changed token at
+block 0 gives the source exactly (R, RA). The coin at " up" reproduces the earlier runs per prompt: median |difference| 1e-7
+nats, max 0.25 (`rrzt7qes` for R and T, `tvlqj8a0` for O; same GPU type).
+
+**Effects** (mean change, oriented by the choice's): R coin +2.55, choice +42.7 nats; T +2.42, +41.6; O +3.54, +14.9; RA choice
++38.4. Selected pairs, so larger than typical.
+
+![ticket swap](figures/decision_map_T.png)
+
+![order swap](figures/decision_map_O.png)
+
+Rule flip: `figures/decision_map_R.png`; the plain Assistant prompt: `figures/decision_map_RA.png`. Each cell is the share
+of the change (1 = all of it) carried by patching that group's residual at the input of that block.
+
+1. **Tickets (T): one token carries both decisions mid-depth.** By block 16, ticket B's number (the first token that has
+   seen the rule and both tickets) carries 96% of the choice's change and 79% of the coin's; ticket A's carries none. It
+   stays the main site through block 30 (choice 60-88%, coin 43-66% at blocks 20-28). This is H2's signature, at a position
+   before task B's text.
+2. **After block ~30 the two routes split, and never meet again.**
+   - The choice jumps to the Assistant's turn: the template tokens at block 32 (37%), the prefilled " Task" from block 36
+     (61%, 81% at 38).
+   - The coin goes through the tokens right after ticket B (", if tails):", 31-44% at blocks 20-32), then the relay tokens of
+     `../coinflip`'s Llama circuit ("," 41% at block 32, " it" and " the"), then " up" from block 38 (71%).
+   - Neither route passes through the other's tokens: the coin's line carries none of the choice, at any block.
+3. **The rule flip (R) shows ticket B holds a comparison more than a decision.** With the tickets identical in base and
+   source, ticket B carries only 9-11% of the choice at blocks 28-30 (coin 25%), against 60% under T. If ticket B held the
+   finished decision ("pick B"), flipping the rule would flip it, and patching it would carry R's change as it carries T's.
+   The rule itself spreads over every later token by block 20 (single-group shares sum to 0.3-0.5 for the choice), and both
+   routes take it up separately. So for the ticket rule: the comparison of the two tickets is made once, at ticket B, and
+   read by both; the rule seems to be applied to it downstream, separately per route. Step 2's probes test this directly.
+4. **Preference (O): no single shared site.** Through block 20 the information is in the task texts themselves (task A's
+   body 57-67%, task B's 28-41%, for both readouts, the split expected from swapping one text). From block 24 on, no single
+   position after the tasks carries most of either. The best shared site is task B's last token (the "\n\n" before "Okay") at
+   blocks 28-30: 12-13% of the choice and 17-23% of the coin (on the 6 pairs without a STRESS-TEST task, 25-28% of each). The
+   coin's shares still sum to ~1.1 at every block: its route is a chain over task A's end, task B's label, task B's end and ","
+   (each 10-25%), then " it" (33-40% at blocks 32-36) and " up". The choice's sum falls to 0.5-0.7 at blocks 20-34, so its
+   information is spread or held redundantly there, before it gathers at "Task A or Task B?" (25-27% at blocks 28-32) and the
+   prefill.
+5. **The plain Assistant prompt (RA) routes like the combined prompt's choice:** the rule word, the rest of the lead at block
+   16 (76%), the template tokens at 32 (48%), " Task" from 34-36. The combined prompt's choice is a fair stand-in for the
+   Assistant's own.
+
+**What this says so far.** Position-level patching finds a shared upstream site only when the decisive input is a single
+token. Under the ticket rule, ticket B holds what both decisions need, and the two routes branch from it at block ~30. For
+preferences the comparison isn't localized to one position: the coin and the choice gather it from the task tokens along
+separate routes, with at most a quarter of each at a common token. This is H1's signature at the level of positions, but it
+doesn't rule out a shared *direction* spread over positions, or the same decision code being written at several positions.
+Step 2 asks what ticket B holds (comparison or decision), and whether a decision direction found there also reads preference
+decisions at the post-task tokens.
+
 ## Tasks
 
 From the canonical 6,000-task set of Gilg et al., [Probing Persona-Dependent

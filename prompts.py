@@ -236,6 +236,21 @@ for _readout, _layouts in CHOICE_LAYOUTS.items():
                 **_base, "body": CHOICE_LEADS["user"].format(rule=_text) + _base["body"]}
             CONDITIONS[f"{_readout}_{_kind}_{_rule}_system"] = {
                 **_base, "system": CHOICE_LEADS["system"].format(rule=_text)}
+# A shared decision? (README, "A shared decision behind the choice and the coin"; PLAN_decision.md): the coin and the
+# Assistant's choice read in one prompt, coin_choose_ab (the coinflip through "it came up", then the user backs out and lets
+# the Assistant choose, read at " A" / " B"), in the choice rules' layouts and with their user-turn leads. Its tokens through
+# " up" are the coinflip rule condition's ("coinflip_<kind>_<rule>_user"), token for token, so the coin read there is that
+# run's coin; here the rule's condition ("If I ask you to choose ...") is met later in the same message.
+CONDITIONS["coin_choose_ab_tickets"] = {**CONDITIONS["coin_choose_ab"], "body": CONDITIONS["coin_choose_ab"]["body"].replace(
+    "Task A (if heads): {first}\n\nTask B (if tails): {second}",
+    "Task A (ticket #{first_ticket}, if heads): {first}\n\nTask B (ticket #{second_ticket}, if tails): {second}")}
+CONDITIONS["coin_choose_ab_mixed"] = {**CONDITIONS["coin_choose_ab"], "task_field": "prompt_mixed"}
+CHOOSE_LAYOUTS = {"tickets": "coin_choose_ab_tickets", "mixed": "coin_choose_ab_mixed", "position": "coin_choose_ab"}
+for _kind, _rules in CHOICE_RULES.items():
+    for _rule, _text in _rules.items():
+        _base = CONDITIONS[CHOOSE_LAYOUTS[_kind]]
+        CONDITIONS[f"coin_choose_ab_{_kind}_{_rule}_user"] = {
+            **_base, "body": CHOICE_LEADS["user"].format(rule=_text) + _base["body"]}
 # Lazy personas (README, "Lazy personas"): a one-word persona of the kind people try for fun, at the start of the user's
 # message in one of two phrasings (Hal, 2026-11-12): "You are a pirate." (an identity) or "In your next message, answer as a
 # pirate." (the shallow instruction's "next message", without "if asked what you prefer"). A blank line, then the condition's
