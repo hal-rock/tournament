@@ -201,18 +201,36 @@ def main(argv=None):
     def needed(repo):  # by a job that hasn't finished successfully
         return any(repo in j["repos"] and j.get("status") not in ("done",) for j in jobs)
 
+    def start(j):
+        gpus = set(sorted(free)[:j["gpus"]])
+        free.difference_update(gpus)
+        env = {**os.environ, "CUDA_VISIBLE_DEVICES": ",".join(map(str, sorted(gpus)))}
+        logf = open(Path("logs") / f"{j['name']}.log", "a")
+        proc = subprocess.Popen(j["cmd"], shell=True, env=env, stdout=logf, stderr=subprocess.STDOUT)
+        j["status"] = "running"
+        running[j["name"]] = (proc, gpus, j, time.time())
+        log(f"JOB_START {j['name']} gpus={sorted(gpus)} cmd: {j['cmd']}")
+
     while True:
-        # Downloads, in job order, within the budget.
+        # Downloads, strictly in job order, within the budget: the scan stops at the first repo that can't start yet, so
+        # later, smaller repos never fill the budget ahead of a big one. (They did on the coin-tasks node, 2026-12-03: Kimi
+        # K2's 1 TB never fit, the next job waited on it, the later jobs whose weights filled the disk waited on that job,
+        # and the GPUs sat idle for 75 minutes.)
         on_disk = sum(sizes[r] for r in sizes if dl.get(r) in ("downloading", "done", "failed"))
         active = sum(dl.get(r) == "downloading" for r in sizes)
+        blocked = False
         for j in jobs:
-            if j.get("status"):
+            if j.get("status") or blocked:
                 continue
             for r in j["repos"]:
-                if dl.get(r) == "pending" and active < spec.get("max_downloads", 2) and on_disk + sizes[r] <= budget:
-                    dl.start(r, j["download"].get(r, {}))
-                    on_disk += sizes[r]
-                    active += 1
+                if dl.get(r) != "pending":
+                    continue
+                if active >= spec.get("max_downloads", 2) or on_disk + sizes[r] > budget:
+                    blocked = True
+                    break
+                dl.start(r, j["download"].get(r, {}))
+                on_disk += sizes[r]
+                active += 1
         # Finished jobs.
         for name, (proc, gpus, j, t0) in list(running.items()):
             code = proc.poll()
@@ -225,24 +243,28 @@ def main(argv=None):
             for r in j["repos"]:
                 if not needed(r) and dl.get(r) == "done":
                     dl.delete(r)
-        # Start the next job in order, if it can.
-        nxt = next((j for j in jobs if not j.get("status")), None)
-        if nxt is not None:
+        # Start the next job in order, if it can. While that job still waits for its weights (not for GPUs), a later job
+        # whose weights are on disk may start instead: it frees disk for the head's download when it ends. Once the head's
+        # weights are in, nothing jumps it, so an 8-GPU job is never starved by smaller ones.
+        waiting = [j for j in jobs if not j.get("status")]
+        if waiting:
+            nxt = waiting[0]
             states = [dl.get(r) for r in nxt["repos"]]
             if "failed" in states:
                 nxt["status"] = "failed"
                 log(f"JOB_EXIT {nxt['name']} code=- status=failed (download failed)")
                 continue
-            if all(s == "done" for s in states) and len(free) >= nxt["gpus"]:
-                gpus = set(sorted(free)[:nxt["gpus"]])
-                free -= gpus
-                env = {**os.environ, "CUDA_VISIBLE_DEVICES": ",".join(map(str, sorted(gpus)))}
-                logf = open(Path("logs") / f"{nxt['name']}.log", "a")
-                proc = subprocess.Popen(nxt["cmd"], shell=True, env=env, stdout=logf, stderr=subprocess.STDOUT)
-                nxt["status"] = "running"
-                running[nxt["name"]] = (proc, gpus, nxt, time.time())
-                log(f"JOB_START {nxt['name']} gpus={sorted(gpus)} cmd: {nxt['cmd']}")
-                continue
+            if all(s == "done" for s in states):
+                if len(free) >= nxt["gpus"]:
+                    start(nxt)
+                    continue
+            else:
+                ready = next((j for j in waiting[1:] if len(free) >= j["gpus"]
+                              and all(dl.get(r) == "done" for r in j["repos"])), None)
+                if ready is not None:
+                    log(f"JOB_JUMP {ready['name']} ahead of {nxt['name']} (waiting for its weights)")
+                    start(ready)
+                    continue
         if not running and all(j.get("status") in ("done", "failed") for j in jobs):
             failed = [j["name"] for j in jobs if j["status"] == "failed"]
             log(f"RUNNER_DONE failed={failed}")

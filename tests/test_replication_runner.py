@@ -98,3 +98,50 @@ def test_delete_frees_shared_blobs_but_keeps_ones_still_used(tmp_path, monkeypat
     assert rr.delete_repo_weights("org/a") == 300
     assert not (blobs / "w1").exists() and not (blobs / "w2").exists() and (blobs / "shared").exists()
     assert not rr.repo_dir("org/a").exists() and rr.repo_dir("org/b").exists()
+
+
+def test_a_big_repo_is_not_starved_and_nothing_deadlocks(tmp_path, monkeypatch):
+    """The coin-tasks node's deadlock (2026-12-03): the head job's repo doesn't fit the budget, later smaller repos fill it,
+    and the head waits forever. Downloads now go strictly in order, and a later job whose weights are on disk may run while
+    the head waits for its download."""
+    import threading
+    monkeypatch.chdir(tmp_path)
+
+    def job(name, gpus, repo, gb, sleep=0.3):
+        return dict(name=name, gpus=gpus, repos=[repo], download={repo: {"gb": gb}},
+                    cmd=f"echo $CUDA_VISIBLE_DEVICES > {name}.gpus; sleep {sleep}")
+    jobs = [job("h1", 1, "org/h1", 1000), job("big", 8, "org/big", 2000), job("s1", 1, "org/s1", 1000),
+            job("s2", 1, "org/s2", 1000)]
+    path = tmp_path / "jobs.yaml"
+    path.write_text(yaml.safe_dump({"gpus": 8, "disk_budget_gb": 2500, "max_downloads": 2, "jobs": jobs}))
+    out = {}
+    t = threading.Thread(target=lambda: out.setdefault("code", rr.main([str(path), "--fake", "--poll", "0.02"])),
+                         daemon=True)
+    t.start()
+    t.join(timeout=30)
+    assert not t.is_alive(), "the runner deadlocked"
+    assert out["code"] == 0
+    ev = _events(tmp_path)
+    # org/s1 can't start downloading ahead of org/big
+    assert ev.index(["DOWNLOAD_START", "org/big"]) < ev.index(["DOWNLOAD_START", "org/s1"])
+
+
+def test_a_ready_job_runs_while_the_head_waits_for_weights(tmp_path, monkeypatch):
+    """Weights already on disk for a later job (as after a relaunch) while the head's repo can't fit yet: the later job jumps
+    ahead, and its deletion makes room for the head."""
+    monkeypatch.chdir(tmp_path)
+
+    def job(name, gpus, repo, gb):
+        return dict(name=name, gpus=gpus, repos=[repo], download={repo: {"gb": gb}},
+                    cmd=f"echo $CUDA_VISIBLE_DEVICES > {name}.gpus; sleep 0.3")
+    jobs = [job("big", 8, "org/big", 2000), job("s1", 1, "org/s1", 1000), job("s2", 1, "org/s2", 1000)]
+    path = tmp_path / "jobs.yaml"
+    path.write_text(yaml.safe_dump({"gpus": 8, "disk_budget_gb": 2500, "max_downloads": 2, "jobs": jobs}))
+    real_get = rr.Downloader.get
+    # s1 and s2 count as already downloaded (2000 GB of the 2500 budget), so big can't start downloading at first
+    monkeypatch.setattr(rr.Downloader, "get", lambda self, repo: (
+        self.state.get(repo, "done") if repo in ("org/s1", "org/s2") else real_get(self, repo)))
+    assert rr.main([str(path), "--fake", "--poll", "0.02"]) == 0
+    ev = _events(tmp_path)
+    assert ["JOB_JUMP", "s1"] in ev
+    assert ev.index(["JOB_START", "s1"]) < ev.index(["JOB_START", "big"])
