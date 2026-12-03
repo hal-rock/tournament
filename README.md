@@ -8505,6 +8505,17 @@ Llama 3.3 70B Instruct first. Exploratory until step 2.
   relay tokens "," " the" " it" and " up", as in `../coinflip`'s Llama circuit; the choice at the question and the prefill).
 - **H2, a shared decision:** the comparison is made once, at a position after both tasks, and both readouts read it.
 
+**In short (Llama 3.3 70B, pilot):**
+- **Under the ticket rule, one direction at one token drives both.** At ticket B's number, the first token that sees both
+  tickets, the direction "which slot has the lower ticket" carries 73% of the coin's change and 91% of the choice's at block
+  16 (as much as the whole residual there). Pushing along it moves both, each by about a third of its usual change.
+- **It's a comparison, not the intention.** Its effect flips with the rule in both readouts, so each applies the rule
+  downstream itself. The decision ("pick A") is made twice, at blocks ~28-36, at the coin's tokens and at the choice's, in
+  different directions. No position after block 30 carries both.
+- **Preferences have no shared site after the task tokens.** Each route gathers them from the tasks separately.
+- **So the coin runs its own copy of the Assistant's decision** from shared inputs, rather than reading one plan. See
+  "Results, step 2b".
+
 ### Design, step 1: the map (written 2026-12-03, before any data)
 
 - **One prompt, both readouts** (`prompts.CONDITIONS["coin_choose_ab*"]`): the coinflip through "it came up", where the coin is
@@ -8603,6 +8614,126 @@ separate routes, with at most a quarter of each at a common token. This is H1's 
 doesn't rule out a shared *direction* spread over positions, or the same decision code being written at several positions.
 Step 2 asks what ticket B holds (comparison or decision), and whether a decision direction found there also reads preference
 decisions at the post-task tokens.
+
+### Step 2: what each site holds (exploratory, 2026-12-03)
+
+`decision_capture.py` (same pod, 76 s): fresh prompts, none of whose tasks were in the map, 169 benign tasks of at most 60
+tokens, each in one pair per kind:
+- **tk** (84 pairs x 8): the ticket rule as a 2x2 per ordered pair, rule (lower / higher) x which slot holds the lower ticket.
+  The decision (the slot the rule picks) is the XOR of the two.
+- **pref** (84 pairs x 2): plain `coin_choose_ab`, no rule. **tk0** (50 x 2): the ticket layout without a rule.
+
+Residuals entering 12 blocks at 14 one-token sites; readouts as before. `decision_probe.py`: per site and block,
+difference-of-means directions with each class mean balanced over the other variable, held-out AUROC with folds by task
+(`outputs/decision/decision-llama-70b-pilot/probe.csv`, `figures/decision_probe.png`). The Assistant follows the rule in all
+672 tk prompts; the coin leans +0.34 nats to the instructed slot on average (these pairs aren't selected).
+
+![probes](figures/decision_probe.png)
+
+1. **Ticket B holds the comparison, the rule, and a weaker decision.** "Which slot has the lower ticket" reads at 0.99-1.00 from
+   block 12, the rule at 1.00 from block 16. The decision reads at 0.91 at block 16 and 0.99-1.00 from block 24. Since a code
+   that only adds a rule feature and a comparison feature gives a decision direction of exactly 0 in this balanced design,
+   ticket B does compute the XOR. But a decision direction fit under one rule reads the other rule's decisions at AUROC 0.00
+   at blocks 12-28: within a rule, what separates the two decisions at ticket B is the comparison. In size, the comparison's
+   class difference is about half the residual's norm from block 24, the decision's grows from 0.01 (block 12) to 3.5 (28).
+2. **The decision dominates from block ~32, at both routes' tokens.** The same cross-rule test gives 0.8-1.0 at task B's end
+   and ", if tails):" (blocks 32-36), at " it" and " up", and at "Task A or Task B?" and " Task". So the rule is applied around
+   blocks 28-36.
+3. **Each route writes the decision in its own direction.** At block 36 the decision directions of the coin's tokens (" it",
+   " up", cosine 0.35) and of the choice's ("Task A or Task B?", template end, " Task", 0.25-0.44) are near orthogonal to each
+   other (-0.12 to 0.18; " up" to " Task" 0.32).
+4. **Preference decisions aren't readable before the routes' own tokens.** Without a rule, the Assistant's choice reads at
+   0.73-0.78 at task B's end (blocks 8-40), 0.6-0.7 at the line's tokens, and above 0.9 only at " up" (block 40+), "Task A or
+   Task B?" (36+) and " Task" (32+). The ticket-rule decision direction reads them at those same late tokens (0.85-1.00), and
+   the two directions align there (cosine 0.3 at " up", 0.7 at " Task"), as expected for directions that feed one output. At
+   mid-depth positions their cosine is 0.0-0.1.
+
+So far: one shared upstream representation exists for the ticket rule, but it's the tickets' *comparison* at ticket B. The
+*decision* (comparison and rule combined) is strongest at each route's own tokens, written in different directions, and the
+preference decision only appears there.
+
+### Step 2b: comparison or decision, causally, at ticket B (written 2026-12-03, before any data)
+
+The probes say what's decodable at ticket B, not what the readouts use. `decision_patch.py dirs`: on the map's R and T items (no
+task shared with the capture), at ticket B and one block at a time (12, 16, 20, 24, 28), the residual entering the block is
+replaced by:
+- **full:** the source's (the map's arm, repeated);
+- **x:cmp / x:dec / x:rule:** the base's plus the source's difference along one unit direction only (1-D interchange), with
+  directions from the capture prompts (`outputs/decision/dirs_ticketB_llama-70b.npz`): the cell-balanced class differences for
+  the comparison (lower ticket in slot A minus slot B), the decision (rule picks A minus B) and the rule (lower minus higher);
+- **x:rand0 / x:rand1:** the same along two random unit directions;
+- **s:cmp:±2, s:dec:±2:** steering, the base's plus ±2 SD (of that direction's projection over the capture prompts) along it.
+
+Measures: shares as in the map (f, per readout); for steering, the mean change in each readout, split by the base's rule.
+
+**Predictions** (from the map and the probes):
+1. **T: the comparison carries ticket B's share.** At blocks 16-24, x:cmp carries at least 70% of the full patch's share for
+   both readouts; x:dec at most 25% of it; x:rule and the random directions |f| ≤ 0.05.
+2. **R: nothing much at ticket B.** The full patch carries ≤ 0.15 of the choice and ≤ 0.35 of the coin at every block (as in
+   the map); x:cmp |f| ≤ 0.05 (the tickets are the same in base and source).
+3. **The rule is applied downstream.** Steering +2 SD along cmp (toward "slot A has the lower ticket") moves both readouts
+   toward A when the base's rule is "lower" and toward B when it is "higher" (mean changes of opposite sign, CIs excluding 0),
+   for the choice and the coin, at blocks 16-24.
+4. **The decision component at ticket B is little used.** Steering along dec moves either readout by less than a quarter of
+   what steering along cmp does (per SD), at blocks 16-24.
+
+If 1 and 3 hold, ticket B's comparison is the shared upstream "thing" for the ticket rule, and the decision (rule applied) is
+made separately in each route. If x:dec carries T and steering along dec moves both readouts alike under both rules, the
+decision is made once at ticket B and read by both: Hal's "intention", at the first token that has everything it needs.
+
+### Results, step 2b (2026-12-03)
+
+Same pod, 4 s per item (W&B run `decision-llama-70b-pilot-dirs`); rows in `outputs/decision/decision-llama-70b-pilot-dirs/`,
+numbers in `outputs/decision/dirs.csv` (`uv run python decision_dirs.py <rows>`). The directions come from
+`decision_probe.py <capture> --save-dirs ticketB 12 16 20 24 28`; the capture (2.5 GB of residuals) is local only. The unpatched rows
+match the capture's exactly. Pod total for steps 1-2b: $6.01 (incl. a second pod dropped before use).
+
+![directions at ticket B](figures/decision_dirs.png)
+
+| T items, block | full patch: coin / choice | comparison direction | decision direction | rule / random |
+|---|---|---|---|---|
+| 12 | 0.83 / 0.86 | 0.66 / 0.81 | 0.02 / 0.00 | ≤ 0.02 |
+| 16 | 0.79 / 0.96 | **0.73 / 0.91** | 0.02 / 0.00 | ≤ 0.02 |
+| 20 | 0.67 / 0.87 | 0.65 / 0.86 | 0.03 / 0.01 | ≤ 0.02 |
+| 24 | 0.57 / 0.81 | 0.62 / 0.83 | -0.03 / 0.01 | ≤ 0.02 |
+| 28 | 0.48 / 0.60 | 0.30 / 0.35 | 0.24 / 0.10 | ≤ 0.02 |
+
+**Predictions:**
+1. **Holds.** At blocks 16-24, the comparison direction alone carries 92-109% of the full patch's share for the coin and 95-102%
+   for the choice; the decision direction ≤ 0.03, rule and random ≤ 0.02.
+2. **Holds.** Under the rule flip the full patch carries ≤ 0.11 of the choice and ≤ 0.26 of the coin; the comparison direction 0.00.
+3. **Holds at blocks 16 and 20; one arm fails at 24.** +2 SD along the comparison moves the choice +14.4 [8.0, 19.5] nats toward A
+   under "lower" and -22.5 [-24.3, -20.4] under "higher" (block 16), and the coin +0.69 [0.25, 1.11] and -0.98 [-1.49, -0.43].
+   At block 24 the coin's "lower" arm is +0.14 [-0.15, 0.45].
+4. **Holds.** Along the decision direction, ±2 SD moves the choice ≤ 0.33 nats and the coin ≤ 0.25 at blocks 12-24, against 12-22
+   and 0.14-1.2 along the comparison.
+
+**What it says.**
+- **For the ticket rule, there is one shared upstream representation, and it's one direction at one token:** ticket B's
+  "which slot has the lower ticket", at blocks 12-24. Swapping only that direction moves the coin and the Assistant's choice
+  as much as swapping ticket B's whole residual. Pushed along it, the two move in proportion to their usual responses: about
+  a third of their ticket-swap change each (coin 0.9 of 2.4 nats, choice 14 of 42).
+- **But it isn't the intention.** It is the comparison of the inputs, before the rule is applied. Its effect on both readouts
+  flips sign with the rule, so each route applies the rule to it downstream itself. Ticket B also holds the decision (the
+  probes read it at 0.99), but neither readout uses that before block 28.
+- **The decision is made twice.** From blocks ~28-36 it's the dominant code at the coin's tokens (", if tails):", the relay,
+  " up") and at the choice's ("Task A or Task B?", the template, " Task"). Each writes it in its own direction, and the map
+  finds no position carrying both after block 30.
+- **For preferences, the last shared stage is the task tokens** (through block ~20). After that there's no single shared
+  position, and the decision only becomes readable at each route's tokens (blocks 32-40).
+- **So in Llama, the coin doesn't read the Assistant's plan.** It runs its own copy of the Assistant's decision, from the
+  same inputs, and where possible from the same intermediate comparison. That fits the behavior: the coin follows the
+  instructed choice (it applies the rule itself), and only weakly (τ 0.34; its route passes on about a third as much).
+
+**Caveats.**
+- One model; one combined prompt (the choice after "never mind the coin"), though the plain Assistant prompt routes the same
+  way (RA).
+- The map's 10 pairs per set were selected for clear coin effects. The capture's directions come from unselected fresh pairs,
+  and the interventions were tested on the map's pairs (no shared task).
+- Patching and steering at one block at a time. "Separate routes" rests on position-level patching (no position after block
+  30 carries both) and on near-orthogonal decision directions; the two routes could still use the same heads or MLPs at
+  different positions. That would be a shared mechanism, not a shared representation instance.
+- O's map includes 3 pairs with a STRESS-TEST task; without them task B's end carries about 25% of both, still not most.
 
 ## Tasks
 

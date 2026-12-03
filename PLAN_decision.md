@@ -97,3 +97,19 @@ comparison of the two tickets. R adds a rule-polarity signal at every later toke
 Two 1x H200 pods for the pilot (~$5.29/hr each, ~1 hour), same GPU type as the earlier Llama coin runs (so the coin at " up"
 can be checked against `rrzt7qes` and `tvlqj8a0` per prompt). Project ledger before this: ~$1,312 of the $2,000 (RunPod + API,
 vast nodes excluded).
+
+## Status (2026-12-03)
+
+- [x] Step 1, the map (pilot, 10 pairs per set): ticket B carries both decisions under the ticket rule; no shared post-task site
+  for preferences. README "Results, step 1".
+- [x] Step 2, probes on fresh prompts (`decision_capture.py`, `decision_probe.py`): ticket B holds the comparison (dominant),
+  the rule and a weaker XOR decision; the decision dominates from block ~32 at each route's tokens, in different directions.
+- [x] Step 2b, causal at ticket B (`decision_patch.py dirs`, `decision_dirs.py`): the comparison direction carries ticket B's
+  whole share for both readouts and its effect flips with the rule in both; the decision direction is barely read before 28.
+- [ ] Preferences' analog of the comparison: a Llama task-value direction at the task tokens, 1-D interchange on O items for
+  both readouts (does one value direction carry both, as the comparison does for tickets?).
+- [ ] Shared mechanism vs shared representation: do the two routes apply the rule with the same heads / MLPs (per-head
+  patching on R items, both readouts)?
+- [ ] Other models: Gemma 4 31B (its coin goes against the ticket rule: does its coin read the same comparison and apply the
+  rule inverted?), GLM-4.5-Air, DeepSeek V4 Flash.
+- [ ] The map on unselected pairs, to check the selection didn't shape it.

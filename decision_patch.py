@@ -345,6 +345,109 @@ def run_item(model, tok, item, base, source, layers, checks, B, out_ids):
     return rec
 
 
+@torch.no_grad()
+def run_item_dirs(model, tok, item, base, source, site, blocks, dirs, B, out_ids, alphas=(-2.0, 2.0), steer=("cmp", "dec")):
+    """Step 2b (README, "A shared decision ...", step 2b): at one site (a single-token group, e.g. ticketB) and one block at
+    a time, the base's residual entering the block replaced by
+      full        the source's (as in the map)
+      x:<name>    the base's plus the source's difference along the unit direction u only: h + ((h_src - h) . u) u
+      s:<name>:a  the base's plus a * sd * u (steering by a projection SDs, sd from the capture prompts)
+    dirs: {f"{name}_L{block}": unit vector [D], f"{name}_L{block}_sd": scalar}. Same batching and checks as run_item."""
+    from matskit import acts
+    from matskit.models import input_device
+    _, ids_b, groups, up = base
+    _, ids_s, _, _ = source
+    (pos,) = groups[site]
+    T = len(ids_b)
+    read = [up, T - 1] if up is not None else [T - 1]
+    keep = T - read[0]
+    dev = input_device(model)
+    names = sorted({k.split("_L")[0] for k in dirs if not k.endswith("_sd")})
+
+    def forward(rows_ids, patch=None):
+        x = torch.tensor(rows_ids, device=dev)
+        with (acts.replace(model, patch[0], **patch[1]) if patch else _null()):
+            logits = model(input_ids=x, logits_to_keep=keep, use_cache=False).logits
+        lp = torch.log_softmax(logits[:, [r - (T - keep) for r in read]].float(), -1)
+        coin = (lp[:, 0, out_ids["heads"]] - lp[:, 0, out_ids["tails"]]).cpu() if up is not None else None
+        return coin, (lp[:, -1, out_ids["A"]] - lp[:, -1, out_ids["B"]]).cpu()
+
+    with acts.capture(model, list(blocks), at="pre", reduce=lambda h, layer: h[:2, pos].detach().float().cpu()) as st:
+        c0, a0 = forward([ids_b, ids_s] + [ids_b] * (B - 2))
+        h = dict(st)
+    rows = []
+    for b in blocks:
+        hb, hs = h[b][0], h[b][1]
+        rows.append((b, "full", hs))
+        for n in names:
+            u = torch.tensor(dirs[f"{n}_L{b}"], dtype=torch.float32)
+            rows.append((b, f"x:{n}", hb + ((hs - hb) @ u) * u))
+            if n in steer:
+                for a in alphas:
+                    rows.append((b, f"s:{n}:{a:+g}", hb + a * float(dirs[f"{n}_L{b}_sd"]) * u))
+    rec = dict(id=item["id"], set=item["set"], pair=item["pair"], T=T, up=up, site=site, pos=pos,
+               base=dict(coin=_f(c0, 0), choice=float(a0[0])), source=dict(coin=_f(c0, 1), choice=float(a0[1])),
+               rule=item["base"]["condition"], rows=[], unpatched=[])
+    dtype = next(model.parameters()).dtype
+    for k in range(0, len(rows), B - 1):
+        chunk = rows[k:k + B - 1]
+        P = torch.full((B, 1), -1, dtype=torch.long)
+        vals, keep_rows = {}, {}
+        for r, (b, _, v) in enumerate(chunk, start=1):
+            P[r, 0] = pos
+            if b not in vals:
+                vals[b] = torch.zeros((B, 1, v.shape[-1]), dtype=dtype)
+                keep_rows[b] = torch.zeros(B, dtype=torch.bool)
+            vals[b][r, 0] = v.to(dtype)
+            keep_rows[b][r] = True
+        c, a = forward([ids_b] * B, (vals, dict(at="pre", positions=P, rows=keep_rows)))
+        rec["unpatched"].append((_f(c, 0), float(a[0])))
+        for r, (b, name, _) in enumerate(chunk, start=1):
+            rec["rows"].append([b, name, _f(c, r), float(a[r])])
+    return rec
+
+
+def cmd_dirs(cfg, limit=None):
+    """Step 2b on the pod: run_item_dirs over the map's items of the configured sets (cfg["dirs"])."""
+    import numpy as np
+    import wandb
+    from transformers import AutoTokenizer
+    import choice_rules
+    from report_patch import sanity_check
+    from tournament import load_model
+    m, dc = cfg["model"], cfg["dirs"]
+    tok = AutoTokenizer.from_pretrained(m["name"])
+    by_id = {t["id"]: t for t in choice_rules.decorate(read_jsonl(cfg["tasks_file"]))}
+    items = [it for it in json.loads(Path(cfg["items_file"]).read_text())["items"] if it["set"] in dc["sets"]][:limit]
+    dirs = dict(np.load(dc["file"]))
+    rng = np.random.default_rng(dc.get("seed", 0))
+    for b in dc["blocks"]:  # random unit directions, the same for every item
+        for k in range(dc.get("n_random", 2)):
+            v = rng.standard_normal(dirs[f"cmp_L{b}"].shape).astype(np.float32)
+            dirs[f"rand{k}_L{b}"], dirs[f"rand{k}_L{b}_sd"] = v / np.linalg.norm(v), dirs[f"cmp_L{b}_sd"]
+    out_dir = Path("outputs/decision") / (cfg["run_name"] + "-dirs")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / "rows.jsonl"
+    done = {json.loads(x)["id"] for x in path.read_text().splitlines()} if path.exists() else set()
+    out_ids = {k: tok(s, add_special_tokens=False).input_ids[0] for k, s in
+               (("heads", " heads"), ("tails", " tails"), ("A", " A"), ("B", " B"))}
+    run = wandb.init(project=cfg.get("wandb_project", "tournament"), group="decision", name=cfg["run_name"] + "-dirs",
+                     config={**cfg, "n_items": len(items)}, tags=cfg.get("tags"))
+    model = load_model(m["name"], "cuda", torch.bfloat16, max_memory=m.get("max_memory"))
+    sanity_check(model, tok, m, uses_bos=True)
+    t0 = time.time()
+    todo = [it for it in items if it["id"] not in done]
+    for n, it in enumerate(todo):
+        base, source = render(tok, by_id, it["base"]), render(tok, by_id, it["source"])
+        check_alignment(it, base, source)
+        rec = run_item_dirs(model, tok, it, base, source, dc["site"], dc["blocks"], dirs, cfg["batch_size"], out_ids)
+        with open(path, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+        print(f"[{n + 1}/{len(todo)}] {it['id']} {(time.time() - t0) / (n + 1):.0f}s/item", flush=True)
+    run.save(str(path), base_path=str(out_dir), policy="now")
+    run.finish()
+
+
 def _f(x, i, nd=None):
     if x is None:
         return None
@@ -417,7 +520,7 @@ def cmd_run(cfg, limit=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["select", "run"])
+    ap.add_argument("cmd", choices=["select", "run", "dirs"])
     ap.add_argument("config")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--sets", help="comma-separated item sets to run (e.g. R,T); the run is named <run_name>-<sets>")
@@ -428,6 +531,8 @@ def main():
         cfg["run_name"] += "-" + "".join(cfg["sets"])
     if args.cmd == "select":
         cmd_select(cfg)
+    elif args.cmd == "dirs":
+        cmd_dirs(cfg, args.limit)
     else:
         cmd_run(cfg, args.limit)
 

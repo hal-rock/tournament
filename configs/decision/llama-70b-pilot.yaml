@@ -30,3 +30,12 @@ capture:
   n_pref: 100   # x 2 orders, plain coin_choose_ab
   layers: [8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 50, 60]
   batch_size: 16
+# Step 2b (decision_patch.py dirs): at ticket B, 1-D interchange and steering along the comparison / decision / rule
+# directions fit on the capture prompts (outputs/decision/dirs_ticketB_llama-70b.npz), on the map's R and T items.
+dirs:
+  file: outputs/decision/dirs_ticketB_llama-70b.npz
+  site: ticketB
+  blocks: [12, 16, 20, 24, 28]
+  sets: [R, T]
+  n_random: 2
+  seed: 0

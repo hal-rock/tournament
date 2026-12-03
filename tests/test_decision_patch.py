@@ -89,3 +89,24 @@ def test_run_item(tok, by_id, items, tiny):
         if b["coin"] is not None:
             assert rows[1, "q_ab"][0] == b["coin"]
         assert len(rec["rows"]) == 3 * len(rec["groups"]) + 2
+
+
+def test_run_item_dirs(tok, by_id, items, tiny):
+    """1-D interchange along the source-minus-base direction is the full patch; steering by 0 changes nothing."""
+    from matskit import acts
+    out_ids = {k: tok(s, add_special_tokens=False).input_ids[0] for k, s in
+               (("heads", " heads"), ("tails", " tails"), ("A", " A"), ("B", " B"))}
+    it = next(x for x in items if x["set"] == "T")
+    base, source = dp.render(tok, by_id, it["base"]), dp.render(tok, by_id, it["source"])
+    (pos,) = base[2]["ticketB"]
+    with torch.no_grad(), acts.capture(tiny, [2], at="pre") as st:
+        tiny(torch.tensor([base[1], source[1]]))
+    d = (st[2][1, pos] - st[2][0, pos]).float()
+    u = (d / d.norm()).numpy()
+    dirs = {"cmp_L2": u, "cmp_L2_sd": 0.0, "dec_L2": -u, "dec_L2_sd": 1.0}
+    rec = dp.run_item_dirs(tiny, tok, it, base, source, "ticketB", [2], dirs, B=8, out_ids=out_ids)
+    rows = {r[1]: r for r in rec["rows"]}
+    assert abs(rows["x:cmp"][3] - rows["full"][3]) < 1e-4 and abs(rows["x:dec"][3] - rows["full"][3]) < 1e-4
+    assert abs(rows["s:cmp:+2"][3] - rec["base"]["choice"]) < 1e-5  # sd 0: no change
+    assert abs(rows["s:dec:+2"][3] - rec["base"]["choice"]) > 0
+    assert all(u_[1] == rec["base"]["choice"] for u_ in rec["unpatched"])
