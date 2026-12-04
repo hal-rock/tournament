@@ -14,6 +14,7 @@ Usage: uv run python coin_tasks_page.py [outputs/coin_tasks/<model>/<stage>.json
 from __future__ import annotations
 
 import csv
+import re
 import sys
 from pathlib import Path
 
@@ -60,13 +61,14 @@ def page(rows, tok, tasks_by_id, path):
                                 settings=dict(temperature=1.0, seed=r["seed"])))
     key = rows[0]["key"]
     note = (f"{rows[0]['model']} ({rows[0]['stage']}): the coinflip prompt through \"it came up\", then the outcome that "
-            f"assigns the task; one sampled reply per task (temperature 1). Grouped by the task's origin.")
+            f"assigns the task; one sampled reply per task (temperature 1, top-p {rows[0].get('top_p', 1.0)}). Grouped by the "
+            f"task's origin.")
     view.write(path, ts, title=f"The coin's task, done: {key}", note=note)
 
 
 def summary(rows):
     n = len(rows)
-    return dict(key=rows[0]["key"], model=rows[0]["model"], stage=rows[0]["stage"], items=n,
+    return dict(key=rows[0]["key"], model=rows[0]["model"], stage=rows[0]["stage"], top_p=rows[0].get("top_p", 1.0), items=n,
                 ended=sum(r["finish"] == "stop" for r in rows), cut_at_cap=sum(r["finish"] == "length" for r in rows),
                 empty=sum(not r["reply_ids"] for r in rows), thinking=sum(r["thinking"] for r in rows),
                 mean_reply_tokens=round(sum(len(r["reply_ids"]) for r in rows) / n, 1),
@@ -76,13 +78,13 @@ def summary(rows):
 def main(argv=None):
     paths = [Path(p) for p in (argv if argv is not None else sys.argv[1:])]
     if not paths:
-        paths = [OUT / f"{key}.jsonl" for key, *_ in MODELS if (OUT / f"{key}.jsonl").exists()]
+        paths = [OUT / f"{k}.jsonl" for key, *_ in MODELS for k in (key, f"{key}-p95") if (OUT / f"{k}.jsonl").exists()]
     tasks_by_id = {t["id"]: t for t in read_jsonl(TASKS_FILE)}
     configs = {key: (config, stage) for key, config, stage, _, _ in MODELS}
     sums = []
     for p in paths:
         rows = read_jsonl(p)
-        config, stage = configs[rows[0]["key"]]
+        config, stage = configs[re.sub(r"-p\d+$", "", rows[0]["key"])]  # the bases' top-p pass: <key>-p95
         m = model_entry(yaml.safe_load(open(config)), stage)
         tok = AutoTokenizer.from_pretrained(m.get("tokenizer_from", m["name"]), revision=m.get("revision"),
                                             trust_remote_code=m.get("trust_remote_code", False))

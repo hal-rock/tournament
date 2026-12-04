@@ -8493,6 +8493,14 @@ decides is actually asked for and done, at least once per task and model.
 
 60 checkpoints, 13.3 TB of weights.
 
+#### Amendment (2026-12-04, after the first base models' replies, before any of the new pass's)
+
+At temperature 1 with no truncation, many base models' replies degenerate: their last 500 characters are mostly non-ASCII
+gibberish on English tasks in 73 of 300 for GLM-4.5-Air base, 45 Gemma 4 base, 20 Nemotron-4 base, 15 V4 Flash base, 11 Llama
+405B base, against at most 1 for any post-trained model. A garbled base reply is a weak sense of "doing the task". So every base
+(15) gets a second pass with nucleus sampling at top-p 0.95, everything else as above (`replication/coin_tasks_bases_p95_jobs.yaml`,
+keys `<model>/base-p95`), run after the pre-registered jobs. Both passes are kept.
+
 ## A shared decision behind the choice and the coin?
 
 Hal's question (2026-12-03): the coin and the Assistant's choice track each other closely, and move together under the choice

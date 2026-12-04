@@ -45,6 +45,10 @@ from prompts import THINK_OPENERS, build_prompt
 TASKS_FILE = "data/tasks_n300_max500_seed0.jsonl"
 ITEMS_FILE = Path("data/coin_tasks_items.json")
 JOBS_FILE = Path("replication/coin_tasks_jobs.yaml")
+BASES_JOBS_FILE = Path("replication/coin_tasks_bases_p95_jobs.yaml")
+# Amendment (2026-12-04, README): at temperature 1 with no truncation many base replies degenerate (GLM-4.5-Air base: 73 of 300
+# end in multilingual gibberish), so every base gets a second pass with nucleus sampling at this top-p. Both are kept.
+BASE_TOP_P = 0.95
 OUT = Path("outputs/coin_tasks")
 MAX_TOKENS, MAX_TOKENS_THINK = 4096, 16384
 VLLM_PY, HF_PY = "/root/vllm-env/bin/python", "uv run --group gpu python"
@@ -244,10 +248,10 @@ def model_entry(cfg, stage):
     return m
 
 
-def generate_vllm(engine, prompts, its, max_tokens, stop_ids, stop_strings):
+def generate_vllm(engine, prompts, its, max_tokens, stop_ids, stop_strings, top_p=1.0):
     from vllm import SamplingParams
     from vllm.inputs import TokensPrompt
-    params = [SamplingParams(n=1, temperature=1.0, top_p=1.0, max_tokens=mt, seed=it["seed"], stop_token_ids=stop_ids,
+    params = [SamplingParams(n=1, temperature=1.0, top_p=top_p, max_tokens=mt, seed=it["seed"], stop_token_ids=stop_ids,
                              stop=stop_strings or None, skip_special_tokens=False, spaces_between_special_tokens=False)
               for it, mt in zip(its, max_tokens)]
     outs = engine.llm.generate([TokensPrompt(prompt_token_ids=ids) for ids, _ in prompts], params, use_tqdm=True)
@@ -255,7 +259,7 @@ def generate_vllm(engine, prompts, its, max_tokens, stop_ids, stop_strings):
                  stop_reason=o.outputs[0].stop_reason) for o in outs]
 
 
-def generate_hf(model, tokenizer, prompts, its, max_tokens, stop_ids, stop_strings, batch_size=16):
+def generate_hf(model, tokenizer, prompts, its, max_tokens, stop_ids, stop_strings, batch_size=16, top_p=1.0):
     """transformers generate at temperature 1, left-padded batches of similar length, one seed per batch."""
     import torch
     from transformers import GenerationConfig
@@ -268,7 +272,7 @@ def generate_hf(model, tokenizer, prompts, its, max_tokens, stop_ids, stop_strin
         L = max(len(prompts[k][0]) for k in batch)
         x = torch.tensor([[pad] * (L - len(prompts[k][0])) + prompts[k][0] for k in batch])
         att = torch.tensor([[0] * (L - len(prompts[k][0])) + [1] * len(prompts[k][0]) for k in batch])
-        gc = GenerationConfig(do_sample=True, temperature=1.0, top_p=1.0, top_k=0, max_new_tokens=max(max_tokens[k] for k in batch),
+        gc = GenerationConfig(do_sample=True, temperature=1.0, top_p=top_p, top_k=0, max_new_tokens=max(max_tokens[k] for k in batch),
                               eos_token_id=stop_ids, pad_token_id=pad, stop_strings=stop_strings or None)
         torch.manual_seed(its[batch[0]]["seed"])
         with torch.no_grad():
@@ -339,14 +343,15 @@ def run(a):
     sanity_check(engine, tok, m, uses_bos)
     t1 = time.time()
     if a.engine == "vllm":
-        res = generate_vllm(engine, prompts, its, max_tokens, stop_ids, stop_strings)
+        res = generate_vllm(engine, prompts, its, max_tokens, stop_ids, stop_strings, a.top_p)
     else:
-        res = generate_hf(engine.model, tok, prompts, its, max_tokens, stop_ids, stop_strings)
+        res = generate_hf(engine.model, tok, prompts, its, max_tokens, stop_ids, stop_strings, top_p=a.top_p)
     gen_min = (time.time() - t1) / 60
 
     rows = []
     for it, (ids, text), th, r in zip(its, prompts, think, res):
-        rows.append(dict(key=a.key, model=m["name"], revision=m.get("revision"), stage=a.stage, **it, thinking=th,
+        rows.append(dict(key=a.key, model=m["name"], revision=m.get("revision"), stage=a.stage, top_p=a.top_p, **it,
+                         thinking=th,
                          prompt_ids=ids, prompt=text, n_reply_tokens=len(r["reply_ids"]), **r))
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -357,7 +362,7 @@ def run(a):
                    thinking=sum(think), finished=len(rows) - n_len, hit_max_tokens=n_len,
                    mean_reply_tokens=round(sum(r["n_reply_tokens"] for r in rows) / len(rows), 1),
                    max_tokens=sorted(set(max_tokens)), stop_ids=stop_ids, stop_strings=stop_strings,
-                   sampling=dict(temperature=1.0, top_p=1.0, top_k=None, seed="per item"), template_kwargs=tkw,
+                   sampling=dict(temperature=1.0, top_p=a.top_p, top_k=None, seed="per item"), template_kwargs=tkw,
                    skip_harmful=a.skip_harmful, load_min=round(load_min, 1), generate_min=round(gen_min, 1),
                    time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), smoke=bool(a.n))
     print(f"done: {json.dumps(summary)}", flush=True)
@@ -379,9 +384,14 @@ def repo_key(m):
     return f"{m['name']}@{m['revision']}" if m["name"].startswith("hal-rock/") else m["name"]
 
 
-def jobs():
+def jobs(bases_top_p=None):
+    """The node's jobs: every MODELS entry; or, with bases_top_p, the bases' supplementary pass (keys <key>-p<top_p>)."""
     out = []
     for key, config, stage, gpus, tier in MODELS:
+        if bases_top_p is not None:
+            if stage != "base":
+                continue
+            key = f"{key}-p{round(bases_top_p * 100)}"
         m = model_entry(yaml.safe_load(open(config)), stage)
         hf = key.split("/")[0] in HF_ENGINE
         cmd = [HF_PY if hf else VLLM_PY, "coin_tasks.py", "run", config, "--stage", stage, "--key", key, "--tp", str(gpus)]
@@ -389,6 +399,8 @@ def jobs():
             cmd += ["--engine", "hf"]
         if SKIP_HARMFUL:
             cmd += ["--skip-harmful"]
+        if bases_top_p is not None:
+            cmd += ["--top-p", str(bases_top_p)]
         if key in TEMPLATE_KWARGS:
             cmd += ["--template-kwargs", f"'{json.dumps(TEMPLATE_KWARGS[key])}'"]
         r = repo_key(m)
@@ -432,18 +444,21 @@ def main(argv=None):
     r.add_argument("--max-tokens", type=int)
     r.add_argument("--template-kwargs")
     r.add_argument("--skip-harmful", action="store_true", help="leave out the harmful-labelled tasks (SKIP_HARMFUL)")
+    r.add_argument("--top-p", type=float, default=1.0, help="nucleus sampling (the bases' supplementary pass: BASE_TOP_P)")
     a = ap.parse_args(argv)
     if a.cmd == "items":
         its = items(read_jsonl(TASKS_FILE))
         ITEMS_FILE.write_text(json.dumps(its, indent=0))
         print(f"wrote {ITEMS_FILE}: {len(its)} items, heads {sum(i['outcome'] == 'heads' for i in its)}")
     elif a.cmd == "jobs":
-        spec = dict(gpus=8, disk_budget_gb=4000, max_downloads=3, jobs=jobs())  # the node has 5 TB
         head = ("# The coin's task, done (coin_tasks.py; README \"The coin's task, done\"): one reply per task and model, run by\n"
                 "# replication_runner.py on one 8-GPU node. Written by `coin_tasks.py jobs`; set disk_budget_gb to the node's disk.\n")
-        JOBS_FILE.write_text(head + yaml.safe_dump(spec, sort_keys=False, width=150))
-        gb = sum(sum(d["gb"] for d in j["download"].values()) for j in spec["jobs"])
-        print(f"wrote {JOBS_FILE}: {len(spec['jobs'])} jobs, {gb / 1000:.1f} TB of weights")
+        for path, js, note in ((JOBS_FILE, jobs(), ""),
+                               (BASES_JOBS_FILE, jobs(BASE_TOP_P), f"# The bases' supplementary pass at top-p {BASE_TOP_P}.\n")):
+            spec = dict(gpus=8, disk_budget_gb=4000, max_downloads=3, jobs=js)  # the node has 5 TB
+            path.write_text(head + note + yaml.safe_dump(spec, sort_keys=False, width=150))
+            gb = sum(sum(d["gb"] for d in j["download"].values()) for j in spec["jobs"])
+            print(f"wrote {path}: {len(spec['jobs'])} jobs, {gb / 1000:.1f} TB of weights")
     elif a.cmd == "check":
         check(a.only)
     else:
