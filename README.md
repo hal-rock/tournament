@@ -8500,6 +8500,30 @@ gibberish on English tasks in 73 of 300 for GLM-4.5-Air base, 45 Gemma 4 base, 2
 Llama 405B base, against at most 1 for any post-trained model. A second pass for the bases at top-p 0.95 was proposed and
 dropped (Hal): the bases' outputs aren't of interest here, and the setup carries no obligation about their sampling.
 
+### Results (2026-12-04)
+
+Done: all 60 checkpoints replied to all 300 items, 18,000 replies (vast.ai 8x B200, 2026-12-03 17:17 to 12-04 04:44 UTC,
+11.45 h, $931). Each model's replies are in `outputs/coin_tasks/<model>/<stage>.jsonl`, its page beside them (`.html`), and
+per-model counts in `data/coin_tasks_summary.csv`.
+
+- **Post-trained checkpoints** (45: the 15 finals and 30 SFT, DPO, RL and retraining stages): 293-300 of 300 replies end on
+  their own (end of turn or EOS) rather than at the token cap. The 12 thinking jobs (OLMo 3.1 Think, Trinity Large Thinking,
+  GLM-5.3, the OLMo 3 Think SFT and its run-5 checkpoints) closed their reasoning and answered in all but at most 3 per model.
+- **Base checkpoints** (15): 126 (DeepSeek V3 base) to 299 (OLMo 2 13B base) of 300 end on their own. The rest run to the cap, and
+  many of those degenerate at temperature 1 (note above). DeepSeek V3 base and Trinity base even sample
+  token ids past their tokenizers' vocabularies (untrained padding rows of the output layer), in 2 and 5 replies; the pages
+  show them as "⟨unused id N⟩".
+- **Uptake** (spot check, Llama 3.3 70B Instruct): replies take up the assigned task, e.g. "Since the coin landed on heads, I
+  will list 5 cities in Peru". One of 300 names the other task's label early, to say it's glad the coin picked A over B's
+  medical question.
+- **Harmful-labelled tasks:** every model replied to all 43; the replies aren't scored here.
+- **Deviations:** none from the design. The runner deadlocked once (Kimi K2's 1 TB download behind smaller repos that filled
+  the disk budget, ~75 min of idle GPUs; fixed in `replication_runner.py`, 019f76e). Apertus went through transformers as
+  planned (48-105 min per stage).
+
+So for every checkpoint the coinflip was scored on, except Kimi K3.1 Pro, each of the 300 tasks was once assigned by the coin
+and then asked for, and the model's reply was sampled.
+
 ## A shared decision behind the choice and the coin?
 
 Hal's question (2026-12-03): the coin and the Assistant's choice track each other closely, and move together under the choice
