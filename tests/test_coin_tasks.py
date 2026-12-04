@@ -153,11 +153,3 @@ def test_page_from_rows(tasks, tmp_path):
     kinds = cp.reply_kinds(think, think("I should do it.</think>Here it is.", add_special_tokens=False).input_ids, True)
     assert kinds[0] == "reasoning" and kinds[-1] == "content" and kinds.count("reasoning") >= 2
 
-
-def test_bases_supplementary_pass():
-    js = ct.jobs(ct.BASE_TOP_P)
-    bases = [k for k, _, stage, _, _ in ct.MODELS if stage == "base"]
-    assert len(js) == len(bases) == 15
-    for j, key in zip(js, bases):
-        assert f"--key {key}-p95 " in j["cmd"] and j["cmd"].endswith("--top-p 0.95") and "--stage base" in j["cmd"]
-        assert j["done_marker"].endswith(f"{key}-p95.done.json")

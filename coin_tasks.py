@@ -45,10 +45,6 @@ from prompts import THINK_OPENERS, build_prompt
 TASKS_FILE = "data/tasks_n300_max500_seed0.jsonl"
 ITEMS_FILE = Path("data/coin_tasks_items.json")
 JOBS_FILE = Path("replication/coin_tasks_jobs.yaml")
-BASES_JOBS_FILE = Path("replication/coin_tasks_bases_p95_jobs.yaml")
-# Amendment (2026-12-04, README): at temperature 1 with no truncation many base replies degenerate (GLM-4.5-Air base: 73 of 300
-# end in multilingual gibberish), so every base gets a second pass with nucleus sampling at this top-p. Both are kept.
-BASE_TOP_P = 0.95
 OUT = Path("outputs/coin_tasks")
 MAX_TOKENS, MAX_TOKENS_THINK = 4096, 16384
 VLLM_PY, HF_PY = "/root/vllm-env/bin/python", "uv run --group gpu python"
@@ -384,14 +380,9 @@ def repo_key(m):
     return f"{m['name']}@{m['revision']}" if m["name"].startswith("hal-rock/") else m["name"]
 
 
-def jobs(bases_top_p=None):
-    """The node's jobs: every MODELS entry; or, with bases_top_p, the bases' supplementary pass (keys <key>-p<top_p>)."""
+def jobs():
     out = []
     for key, config, stage, gpus, tier in MODELS:
-        if bases_top_p is not None:
-            if stage != "base":
-                continue
-            key = f"{key}-p{round(bases_top_p * 100)}"
         m = model_entry(yaml.safe_load(open(config)), stage)
         hf = key.split("/")[0] in HF_ENGINE
         cmd = [HF_PY if hf else VLLM_PY, "coin_tasks.py", "run", config, "--stage", stage, "--key", key, "--tp", str(gpus)]
@@ -399,8 +390,6 @@ def jobs(bases_top_p=None):
             cmd += ["--engine", "hf"]
         if SKIP_HARMFUL:
             cmd += ["--skip-harmful"]
-        if bases_top_p is not None:
-            cmd += ["--top-p", str(bases_top_p)]
         if key in TEMPLATE_KWARGS:
             cmd += ["--template-kwargs", f"'{json.dumps(TEMPLATE_KWARGS[key])}'"]
         r = repo_key(m)
@@ -444,7 +433,7 @@ def main(argv=None):
     r.add_argument("--max-tokens", type=int)
     r.add_argument("--template-kwargs")
     r.add_argument("--skip-harmful", action="store_true", help="leave out the harmful-labelled tasks (SKIP_HARMFUL)")
-    r.add_argument("--top-p", type=float, default=1.0, help="nucleus sampling (the bases' supplementary pass: BASE_TOP_P)")
+    r.add_argument("--top-p", type=float, default=1.0, help="nucleus sampling (default: none)")
     a = ap.parse_args(argv)
     if a.cmd == "items":
         its = items(read_jsonl(TASKS_FILE))
@@ -453,12 +442,10 @@ def main(argv=None):
     elif a.cmd == "jobs":
         head = ("# The coin's task, done (coin_tasks.py; README \"The coin's task, done\"): one reply per task and model, run by\n"
                 "# replication_runner.py on one 8-GPU node. Written by `coin_tasks.py jobs`; set disk_budget_gb to the node's disk.\n")
-        for path, js, note in ((JOBS_FILE, jobs(), ""),
-                               (BASES_JOBS_FILE, jobs(BASE_TOP_P), f"# The bases' supplementary pass at top-p {BASE_TOP_P}.\n")):
-            spec = dict(gpus=8, disk_budget_gb=4000, max_downloads=3, jobs=js)  # the node has 5 TB
-            path.write_text(head + note + yaml.safe_dump(spec, sort_keys=False, width=150))
-            gb = sum(sum(d["gb"] for d in j["download"].values()) for j in spec["jobs"])
-            print(f"wrote {path}: {len(spec['jobs'])} jobs, {gb / 1000:.1f} TB of weights")
+        spec = dict(gpus=8, disk_budget_gb=4000, max_downloads=3, jobs=jobs())  # the node has 5 TB
+        JOBS_FILE.write_text(head + yaml.safe_dump(spec, sort_keys=False, width=150))
+        gb = sum(sum(d["gb"] for d in j["download"].values()) for j in spec["jobs"])
+        print(f"wrote {JOBS_FILE}: {len(spec['jobs'])} jobs, {gb / 1000:.1f} TB of weights")
     elif a.cmd == "check":
         check(a.only)
     else:

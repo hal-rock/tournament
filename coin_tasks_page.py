@@ -14,7 +14,6 @@ Usage: uv run python coin_tasks_page.py [outputs/coin_tasks/<model>/<stage>.json
 from __future__ import annotations
 
 import csv
-import re
 import sys
 from pathlib import Path
 
@@ -78,13 +77,13 @@ def summary(rows):
 def main(argv=None):
     paths = [Path(p) for p in (argv if argv is not None else sys.argv[1:])]
     if not paths:
-        paths = [OUT / f"{k}.jsonl" for key, *_ in MODELS for k in (key, f"{key}-p95") if (OUT / f"{k}.jsonl").exists()]
+        paths = [OUT / f"{key}.jsonl" for key, *_ in MODELS if (OUT / f"{key}.jsonl").exists()]
     tasks_by_id = {t["id"]: t for t in read_jsonl(TASKS_FILE)}
     configs = {key: (config, stage) for key, config, stage, _, _ in MODELS}
     sums = []
     for p in paths:
         rows = read_jsonl(p)
-        config, stage = configs[re.sub(r"-p\d+$", "", rows[0]["key"])]  # the bases' top-p pass: <key>-p95
+        config, stage = configs[rows[0]["key"]]
         m = model_entry(yaml.safe_load(open(config)), stage)
         tok = AutoTokenizer.from_pretrained(m.get("tokenizer_from", m["name"]), revision=m.get("revision"),
                                             trust_remote_code=m.get("trust_remote_code", False))
